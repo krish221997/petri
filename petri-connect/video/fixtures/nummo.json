@@ -1,0 +1,2318 @@
+{
+ "v": 1,
+ "at": "2026-12-23T17:16:40.515Z",
+ "route": "remotion",
+ "fps": 30,
+ "w": 1080,
+ "h": 1920,
+ "secs": 107.23,
+ "theirs": {
+  "moments": null,
+  "avgShot": null
+ },
+ "look": {
+  "bg": "#0B0B0D",
+  "surface": "#FDFBF1",
+  "ink": "#14152B",
+  "inkOnBg": "#FFFFFF",
+  "muted": "#8E8C99",
+  "accent": "#BAB2FF",
+  "accentInk": "#14152B",
+  "action": "#4B55E6",
+  "good": "#13865A",
+  "bad": "#C93C33",
+  "warn": "#B4561C",
+  "fonts": {
+   "display": "Geist",
+   "body": "Geist",
+   "numbers": "Geist",
+   "mono": "Geist Mono"
+  },
+  "radius": 30,
+  "mode": "dark"
+ },
+ "cast": [
+  {
+   "id": "alex",
+   "name": "Alex",
+   "skin": "#C98E68",
+   "hair": "#6B4A33",
+   "hairStyle": "curly",
+   "top": "#BAB2FF",
+   "bottom": "#6F78C9",
+   "extra": "none"
+  }
+ ],
+ "audio": {
+  "voice": {
+   "key": "voice",
+   "source": "elevenlabs"
+  },
+  "music": {
+   "key": "music",
+   "gain": 0.16
+  },
+  "sfx": true
+ },
+ "words": [
+  {
+   "w": "Your",
+   "s": 0.08,
+   "e": 0.25
+  },
+  {
+   "w": "paycheck",
+   "s": 0.25,
+   "e": 0.77
+  },
+  {
+   "w": "isn't",
+   "s": 0.77,
+   "e": 0.93
+  },
+  {
+   "w": "the",
+   "s": 0.93,
+   "e": 1.06
+  },
+  {
+   "w": "problem.",
+   "s": 1.06,
+   "e": 1.62
+  },
+  {
+   "w": "The",
+   "s": 2.12,
+   "e": 2.2
+  },
+  {
+   "w": "lack",
+   "s": 2.2,
+   "e": 2.29
+  },
+  {
+   "w": "of",
+   "s": 2.29,
+   "e": 2.48
+  },
+  {
+   "w": "a",
+   "s": 2.48,
+   "e": 2.57
+  },
+  {
+   "w": "plan",
+   "s": 2.57,
+   "e": 2.95
+  },
+  {
+   "w": "is.",
+   "s": 2.95,
+   "e": 3.18
+  },
+  {
+   "w": "Meet",
+   "s": 3.6,
+   "e": 3.68
+  },
+  {
+   "w": "Alex.",
+   "s": 3.68,
+   "e": 4.22
+  },
+  {
+   "w": "Alex",
+   "s": 5.06,
+   "e": 5.06
+  },
+  {
+   "w": "takes",
+   "s": 5.06,
+   "e": 5.14
+  },
+  {
+   "w": "home",
+   "s": 5.14,
+   "e": 5.32
+  },
+  {
+   "w": "$5,000",
+   "s": 5.32,
+   "e": 6.59
+  },
+  {
+   "w": "a",
+   "s": 6.59,
+   "e": 6.67
+  },
+  {
+   "w": "month.",
+   "s": 6.67,
+   "e": 7.24
+  },
+  {
+   "w": "And",
+   "s": 7.24,
+   "e": 7.39
+  },
+  {
+   "w": "every",
+   "s": 7.39,
+   "e": 7.65
+  },
+  {
+   "w": "single",
+   "s": 7.65,
+   "e": 7.96
+  },
+  {
+   "w": "month,",
+   "s": 7.96,
+   "e": 8.33
+  },
+  {
+   "w": "it",
+   "s": 8.33,
+   "e": 8.65
+  },
+  {
+   "w": "drops",
+   "s": 8.65,
+   "e": 8.8
+  },
+  {
+   "w": "to",
+   "s": 8.8,
+   "e": 8.93
+  },
+  {
+   "w": "almost",
+   "s": 8.93,
+   "e": 9.27
+  },
+  {
+   "w": "zero.",
+   "s": 9.27,
+   "e": 9.82
+  },
+  {
+   "w": "Sound",
+   "s": 10.9,
+   "e": 10.98
+  },
+  {
+   "w": "familiar?",
+   "s": 10.98,
+   "e": 11.54
+  },
+  {
+   "w": "Here",
+   "s": 12.24,
+   "e": 12.24
+  },
+  {
+   "w": "are",
+   "s": 12.24,
+   "e": 12.27
+  },
+  {
+   "w": "six",
+   "s": 12.27,
+   "e": 12.32
+  },
+  {
+   "w": "rules",
+   "s": 12.32,
+   "e": 12.64
+  },
+  {
+   "w": "that",
+   "s": 12.64,
+   "e": 13.01
+  },
+  {
+   "w": "give",
+   "s": 13.01,
+   "e": 13.22
+  },
+  {
+   "w": "that",
+   "s": 13.22,
+   "e": 13.51
+  },
+  {
+   "w": "money",
+   "s": 13.51,
+   "e": 13.88
+  },
+  {
+   "w": "a",
+   "s": 13.88,
+   "e": 13.94
+  },
+  {
+   "w": "plan.",
+   "s": 13.94,
+   "e": 14.52
+  },
+  {
+   "w": "Rule",
+   "s": 15.24,
+   "e": 15.32
+  },
+  {
+   "w": "1.",
+   "s": 15.32,
+   "e": 15.68
+  },
+  {
+   "w": "Watch",
+   "s": 16.24,
+   "e": 16.29
+  },
+  {
+   "w": "your",
+   "s": 16.29,
+   "e": 16.32
+  },
+  {
+   "w": "housing.",
+   "s": 16.32,
+   "e": 17
+  },
+  {
+   "w": "Keep",
+   "s": 17.44,
+   "e": 17.5
+  },
+  {
+   "w": "rent",
+   "s": 17.5,
+   "e": 17.52
+  },
+  {
+   "w": "around",
+   "s": 17.52,
+   "e": 17.89
+  },
+  {
+   "w": "30%",
+   "s": 17.89,
+   "e": 18.32
+  },
+  {
+   "w": "to",
+   "s": 18.32,
+   "e": 18.44
+  },
+  {
+   "w": "35%",
+   "s": 18.44,
+   "e": 18.88
+  },
+  {
+   "w": "of",
+   "s": 18.88,
+   "e": 19
+  },
+  {
+   "w": "take-home",
+   "s": 19,
+   "e": 19.58
+  },
+  {
+   "w": "pay.",
+   "s": 19.58,
+   "e": 20.04
+  },
+  {
+   "w": "For",
+   "s": 20.54,
+   "e": 20.54
+  },
+  {
+   "w": "Alex,",
+   "s": 20.54,
+   "e": 20.64
+  },
+  {
+   "w": "that's",
+   "s": 20.64,
+   "e": 21.03
+  },
+  {
+   "w": "$1,500",
+   "s": 21.03,
+   "e": 22.04
+  },
+  {
+   "w": "to",
+   "s": 22.04,
+   "e": 22.16
+  },
+  {
+   "w": "$1,750.",
+   "s": 22.16,
+   "e": 23.48
+  },
+  {
+   "w": "Rule",
+   "s": 24.36,
+   "e": 24.42
+  },
+  {
+   "w": "2.",
+   "s": 24.42,
+   "e": 24.84
+  },
+  {
+   "w": "Keep",
+   "s": 25.32,
+   "e": 25.4
+  },
+  {
+   "w": "essentials",
+   "s": 25.4,
+   "e": 25.79
+  },
+  {
+   "w": "around",
+   "s": 25.79,
+   "e": 26.2
+  },
+  {
+   "w": "half.",
+   "s": 26.2,
+   "e": 26.7
+  },
+  {
+   "w": "Rent,",
+   "s": 27.08,
+   "e": 27.3
+  },
+  {
+   "w": "food,",
+   "s": 27.3,
+   "e": 27.6
+  },
+  {
+   "w": "transport,",
+   "s": 27.6,
+   "e": 28.16
+  },
+  {
+   "w": "bills,",
+   "s": 28.16,
+   "e": 28.52
+  },
+  {
+   "w": "and",
+   "s": 28.52,
+   "e": 28.67
+  },
+  {
+   "w": "insurance",
+   "s": 28.67,
+   "e": 29.14
+  },
+  {
+   "w": "together",
+   "s": 29.14,
+   "e": 29.54
+  },
+  {
+   "w": "should",
+   "s": 29.54,
+   "e": 29.85
+  },
+  {
+   "w": "land",
+   "s": 29.85,
+   "e": 30.05
+  },
+  {
+   "w": "near",
+   "s": 30.05,
+   "e": 30.26
+  },
+  {
+   "w": "$2,500.",
+   "s": 30.26,
+   "e": 31.28
+  },
+  {
+   "w": "Rule",
+   "s": 32.36,
+   "e": 32.4
+  },
+  {
+   "w": "3.",
+   "s": 32.4,
+   "e": 32.9
+  },
+  {
+   "w": "Give",
+   "s": 33.34,
+   "e": 33.42
+  },
+  {
+   "w": "yourself",
+   "s": 33.42,
+   "e": 33.66
+  },
+  {
+   "w": "fun",
+   "s": 33.66,
+   "e": 33.84
+  },
+  {
+   "w": "money,",
+   "s": 33.84,
+   "e": 34.29
+  },
+  {
+   "w": "completely",
+   "s": 34.29,
+   "e": 34.93
+  },
+  {
+   "w": "guilt-free.",
+   "s": 34.93,
+   "e": 35.82
+  },
+  {
+   "w": "That's",
+   "s": 36.18,
+   "e": 36.26
+  },
+  {
+   "w": "5%",
+   "s": 36.26,
+   "e": 36.48
+  },
+  {
+   "w": "to",
+   "s": 36.48,
+   "e": 36.63
+  },
+  {
+   "w": "10%.",
+   "s": 36.63,
+   "e": 37.32
+  },
+  {
+   "w": "Or",
+   "s": 37.32,
+   "e": 37.57
+  },
+  {
+   "w": "$250.",
+   "s": 37.57,
+   "e": 38.48
+  },
+  {
+   "w": "To",
+   "s": 38.48,
+   "e": 38.67
+  },
+  {
+   "w": "$500.",
+   "s": 38.67,
+   "e": 39.98
+  },
+  {
+   "w": "The",
+   "s": 40.48,
+   "e": 40.54
+  },
+  {
+   "w": "trick",
+   "s": 40.54,
+   "e": 40.56
+  },
+  {
+   "w": "is",
+   "s": 40.56,
+   "e": 40.73
+  },
+  {
+   "w": "deciding",
+   "s": 40.73,
+   "e": 41.25
+  },
+  {
+   "w": "the",
+   "s": 41.25,
+   "e": 41.45
+  },
+  {
+   "w": "amount",
+   "s": 41.45,
+   "e": 41.87
+  },
+  {
+   "w": "before",
+   "s": 41.87,
+   "e": 42.5
+  },
+  {
+   "w": "you",
+   "s": 42.5,
+   "e": 42.62
+  },
+  {
+   "w": "spend",
+   "s": 42.62,
+   "e": 42.85
+  },
+  {
+   "w": "it.",
+   "s": 42.85,
+   "e": 43.26
+  },
+  {
+   "w": "Rule",
+   "s": 43.58,
+   "e": 43.66
+  },
+  {
+   "w": "4.",
+   "s": 43.66,
+   "e": 44.06
+  },
+  {
+   "w": "Build",
+   "s": 44.68,
+   "e": 44.68
+  },
+  {
+   "w": "an",
+   "s": 44.68,
+   "e": 44.76
+  },
+  {
+   "w": "emergency",
+   "s": 44.76,
+   "e": 45.45
+  },
+  {
+   "w": "fund.",
+   "s": 45.45,
+   "e": 45.98
+  },
+  {
+   "w": "Aim",
+   "s": 46.42,
+   "e": 46.42
+  },
+  {
+   "w": "for",
+   "s": 46.42,
+   "e": 46.5
+  },
+  {
+   "w": "three",
+   "s": 46.5,
+   "e": 46.71
+  },
+  {
+   "w": "to",
+   "s": 46.71,
+   "e": 46.87
+  },
+  {
+   "w": "six",
+   "s": 46.87,
+   "e": 47.04
+  },
+  {
+   "w": "months",
+   "s": 47.04,
+   "e": 47.44
+  },
+  {
+   "w": "of",
+   "s": 47.44,
+   "e": 47.57
+  },
+  {
+   "w": "essential",
+   "s": 47.57,
+   "e": 48.5
+  },
+  {
+   "w": "costs.",
+   "s": 48.5,
+   "e": 48.76
+  },
+  {
+   "w": "For",
+   "s": 49.22,
+   "e": 49.3
+  },
+  {
+   "w": "Alex,",
+   "s": 49.3,
+   "e": 49.47
+  },
+  {
+   "w": "that's",
+   "s": 49.47,
+   "e": 49.98
+  },
+  {
+   "w": "$7,500",
+   "s": 49.98,
+   "e": 51.05
+  },
+  {
+   "w": "to",
+   "s": 51.05,
+   "e": 51.27
+  },
+  {
+   "w": "$15,000,",
+   "s": 51.27,
+   "e": 52.81
+  },
+  {
+   "w": "somewhere.",
+   "s": 52.81,
+   "e": 53.42
+  },
+  {
+   "w": "Safe",
+   "s": 53.42,
+   "e": 53.8
+  },
+  {
+   "w": "and",
+   "s": 53.8,
+   "e": 54.3
+  },
+  {
+   "w": "easy",
+   "s": 54.3,
+   "e": 54.35
+  },
+  {
+   "w": "to",
+   "s": 54.35,
+   "e": 54.5
+  },
+  {
+   "w": "reach.",
+   "s": 54.5,
+   "e": 55.14
+  },
+  {
+   "w": "So",
+   "s": 55.32,
+   "e": 55.37
+  },
+  {
+   "w": "a",
+   "s": 55.37,
+   "e": 55.49
+  },
+  {
+   "w": "lost",
+   "s": 55.49,
+   "e": 55.69
+  },
+  {
+   "w": "job",
+   "s": 55.69,
+   "e": 56.01
+  },
+  {
+   "w": "or",
+   "s": 56.01,
+   "e": 56.02
+  },
+  {
+   "w": "surprise",
+   "s": 56.02,
+   "e": 56.55
+  },
+  {
+   "w": "bill",
+   "s": 56.55,
+   "e": 56.81
+  },
+  {
+   "w": "doesn't.",
+   "s": 56.81,
+   "e": 57.38
+  },
+  {
+   "w": "Become",
+   "s": 57.38,
+   "e": 57.72
+  },
+  {
+   "w": "a",
+   "s": 57.72,
+   "e": 57.74
+  },
+  {
+   "w": "crisis.",
+   "s": 57.74,
+   "e": 58.38
+  },
+  {
+   "w": "Rule",
+   "s": 58.82,
+   "e": 58.9
+  },
+  {
+   "w": "5.",
+   "s": 58.9,
+   "e": 59.36
+  },
+  {
+   "w": "Save",
+   "s": 59.84,
+   "e": 59.92
+  },
+  {
+   "w": "every",
+   "s": 59.92,
+   "e": 60.15
+  },
+  {
+   "w": "month.",
+   "s": 60.15,
+   "e": 60.86
+  },
+  {
+   "w": "20%",
+   "s": 61.2,
+   "e": 61.45
+  },
+  {
+   "w": "is",
+   "s": 61.45,
+   "e": 61.59
+  },
+  {
+   "w": "a",
+   "s": 61.59,
+   "e": 61.67
+  },
+  {
+   "w": "strong",
+   "s": 61.67,
+   "e": 62.16
+  },
+  {
+   "w": "goal.",
+   "s": 62.16,
+   "e": 62.74
+  },
+  {
+   "w": "That's",
+   "s": 63.06,
+   "e": 63.14
+  },
+  {
+   "w": "$1,000",
+   "s": 63.14,
+   "e": 64.1
+  },
+  {
+   "w": "for",
+   "s": 64.1,
+   "e": 64.33
+  },
+  {
+   "w": "Alex.",
+   "s": 64.33,
+   "e": 64.78
+  },
+  {
+   "w": "Can't",
+   "s": 65.5,
+   "e": 65.5
+  },
+  {
+   "w": "do",
+   "s": 65.5,
+   "e": 65.58
+  },
+  {
+   "w": "that",
+   "s": 65.58,
+   "e": 65.79
+  },
+  {
+   "w": "yet.",
+   "s": 65.79,
+   "e": 66.38
+  },
+  {
+   "w": "Start",
+   "s": 66.7,
+   "e": 66.78
+  },
+  {
+   "w": "at",
+   "s": 66.78,
+   "e": 66.95
+  },
+  {
+   "w": "5%,",
+   "s": 66.95,
+   "e": 67.47
+  },
+  {
+   "w": "then",
+   "s": 67.47,
+   "e": 67.69
+  },
+  {
+   "w": "10%,",
+   "s": 67.69,
+   "e": 68.39
+  },
+  {
+   "w": "then",
+   "s": 68.39,
+   "e": 68.84
+  },
+  {
+   "w": "more.",
+   "s": 68.84,
+   "e": 69.28
+  },
+  {
+   "w": "The",
+   "s": 70.24,
+   "e": 70.24
+  },
+  {
+   "w": "habit",
+   "s": 70.24,
+   "e": 70.32
+  },
+  {
+   "w": "matters",
+   "s": 70.32,
+   "e": 70.53
+  },
+  {
+   "w": "more",
+   "s": 70.53,
+   "e": 70.86
+  },
+  {
+   "w": "than",
+   "s": 70.86,
+   "e": 71.19
+  },
+  {
+   "w": "the",
+   "s": 71.19,
+   "e": 71.44
+  },
+  {
+   "w": "number.",
+   "s": 71.44,
+   "e": 72.22
+  },
+  {
+   "w": "Rule",
+   "s": 73.16,
+   "e": 73.24
+  },
+  {
+   "w": "6.",
+   "s": 73.24,
+   "e": 73.76
+  },
+  {
+   "w": "Know",
+   "s": 74.64,
+   "e": 74.64
+  },
+  {
+   "w": "your",
+   "s": 74.64,
+   "e": 74.72
+  },
+  {
+   "w": "monthly",
+   "s": 74.72,
+   "e": 74.97
+  },
+  {
+   "w": "spending.",
+   "s": 74.97,
+   "e": 75.88
+  },
+  {
+   "w": "Say,",
+   "s": 76.34,
+   "e": 76.56
+  },
+  {
+   "w": "Alex",
+   "s": 76.64,
+   "e": 76.84
+  },
+  {
+   "w": "spends",
+   "s": 76.84,
+   "e": 77.33
+  },
+  {
+   "w": "$4,000.",
+   "s": 77.33,
+   "e": 78.58
+  },
+  {
+   "w": "Getting",
+   "s": 79.14,
+   "e": 79.22
+  },
+  {
+   "w": "that",
+   "s": 79.22,
+   "e": 79.24
+  },
+  {
+   "w": "to",
+   "s": 79.24,
+   "e": 79.39
+  },
+  {
+   "w": "$3,000",
+   "s": 79.39,
+   "e": 80.29
+  },
+  {
+   "w": "frees",
+   "s": 80.29,
+   "e": 80.57
+  },
+  {
+   "w": "up.",
+   "s": 80.57,
+   "e": 80.69
+  },
+  {
+   "w": "$1,000",
+   "s": 80.69,
+   "e": 81.62
+  },
+  {
+   "w": "every",
+   "s": 81.62,
+   "e": 81.9
+  },
+  {
+   "w": "month.",
+   "s": 81.9,
+   "e": 82.44
+  },
+  {
+   "w": "The",
+   "s": 82.86,
+   "e": 82.94
+  },
+  {
+   "w": "key",
+   "s": 82.94,
+   "e": 83.03
+  },
+  {
+   "w": "word",
+   "s": 83.03,
+   "e": 83.12
+  },
+  {
+   "w": "is",
+   "s": 83.12,
+   "e": 83.25
+  },
+  {
+   "w": "spending,",
+   "s": 83.25,
+   "e": 84.01
+  },
+  {
+   "w": "not",
+   "s": 84.01,
+   "e": 84.13
+  },
+  {
+   "w": "income.",
+   "s": 84.13,
+   "e": 84.8
+  },
+  {
+   "w": "Every",
+   "s": 85.32,
+   "e": 85.4
+  },
+  {
+   "w": "dollar",
+   "s": 85.4,
+   "e": 85.44
+  },
+  {
+   "w": "you",
+   "s": 85.44,
+   "e": 85.61
+  },
+  {
+   "w": "don't",
+   "s": 85.61,
+   "e": 85.89
+  },
+  {
+   "w": "need",
+   "s": 85.89,
+   "e": 86.12
+  },
+  {
+   "w": "to",
+   "s": 86.12,
+   "e": 86.25
+  },
+  {
+   "w": "spend",
+   "s": 86.25,
+   "e": 86.52
+  },
+  {
+   "w": "brings",
+   "s": 86.52,
+   "e": 86.87
+  },
+  {
+   "w": "freedom",
+   "s": 86.87,
+   "e": 87.46
+  },
+  {
+   "w": "closer.",
+   "s": 87.46,
+   "e": 87.9
+  },
+  {
+   "w": "These",
+   "s": 88.4,
+   "e": 88.4
+  },
+  {
+   "w": "are",
+   "s": 88.4,
+   "e": 88.48
+  },
+  {
+   "w": "starting",
+   "s": 88.48,
+   "e": 88.89
+  },
+  {
+   "w": "points,",
+   "s": 88.89,
+   "e": 89.38
+  },
+  {
+   "w": "not",
+   "s": 89.38,
+   "e": 89.56
+  },
+  {
+   "w": "laws.",
+   "s": 89.56,
+   "e": 90.04
+  },
+  {
+   "w": "Adjust",
+   "s": 90.7,
+   "e": 90.76
+  },
+  {
+   "w": "them",
+   "s": 90.76,
+   "e": 90.78
+  },
+  {
+   "w": "to",
+   "s": 90.78,
+   "e": 90.95
+  },
+  {
+   "w": "your",
+   "s": 90.95,
+   "e": 91.19
+  },
+  {
+   "w": "life.",
+   "s": 91.19,
+   "e": 91.72
+  },
+  {
+   "w": "To",
+   "s": 92.36,
+   "e": 92.36
+  },
+  {
+   "w": "see",
+   "s": 92.36,
+   "e": 92.36
+  },
+  {
+   "w": "what's",
+   "s": 92.36,
+   "e": 92.49
+  },
+  {
+   "w": "left",
+   "s": 92.49,
+   "e": 92.81
+  },
+  {
+   "w": "each",
+   "s": 92.81,
+   "e": 93.13
+  },
+  {
+   "w": "day,",
+   "s": 93.13,
+   "e": 93.4
+  },
+  {
+   "w": "there's",
+   "s": 93.4,
+   "e": 93.89
+  },
+  {
+   "w": "Nummo,",
+   "s": 93.89,
+   "e": 94.5
+  },
+  {
+   "w": "an",
+   "s": 94.5,
+   "e": 94.51
+  },
+  {
+   "w": "iPhone.",
+   "s": 94.51,
+   "e": 95.07
+  },
+  {
+   "w": "Budgeting",
+   "s": 95.07,
+   "e": 95.95
+  },
+  {
+   "w": "app.",
+   "s": 95.95,
+   "e": 96.36
+  },
+  {
+   "w": "It",
+   "s": 96.6,
+   "e": 96.64
+  },
+  {
+   "w": "takes",
+   "s": 96.64,
+   "e": 96.97
+  },
+  {
+   "w": "your",
+   "s": 96.97,
+   "e": 97.29
+  },
+  {
+   "w": "pay,",
+   "s": 97.29,
+   "e": 97.48
+  },
+  {
+   "w": "minus",
+   "s": 97.48,
+   "e": 97.79
+  },
+  {
+   "w": "bills,",
+   "s": 97.79,
+   "e": 98.2
+  },
+  {
+   "w": "subscriptions,",
+   "s": 98.2,
+   "e": 99.11
+  },
+  {
+   "w": "and",
+   "s": 99.11,
+   "e": 99.29
+  },
+  {
+   "w": "savings.",
+   "s": 99.29,
+   "e": 100.06
+  },
+  {
+   "w": "And",
+   "s": 100.06,
+   "e": 100.11
+  },
+  {
+   "w": "shows",
+   "s": 100.11,
+   "e": 100.37
+  },
+  {
+   "w": "today's",
+   "s": 100.37,
+   "e": 100.74
+  },
+  {
+   "w": "number.",
+   "s": 100.74,
+   "e": 101.32
+  },
+  {
+   "w": "Which",
+   "s": 101.9,
+   "e": 101.9
+  },
+  {
+   "w": "rule",
+   "s": 101.9,
+   "e": 101.98
+  },
+  {
+   "w": "are",
+   "s": 101.98,
+   "e": 102.08
+  },
+  {
+   "w": "you",
+   "s": 102.08,
+   "e": 102.27
+  },
+  {
+   "w": "already",
+   "s": 102.27,
+   "e": 102.71
+  },
+  {
+   "w": "following?",
+   "s": 102.71,
+   "e": 103.5
+  },
+  {
+   "w": "And",
+   "s": 103.96,
+   "e": 104.01
+  },
+  {
+   "w": "which",
+   "s": 104.01,
+   "e": 104.04
+  },
+  {
+   "w": "one",
+   "s": 104.04,
+   "e": 104.21
+  },
+  {
+   "w": "is",
+   "s": 104.21,
+   "e": 104.33
+  },
+  {
+   "w": "hardest",
+   "s": 104.33,
+   "e": 104.78
+  },
+  {
+   "w": "for",
+   "s": 104.78,
+   "e": 104.97
+  },
+  {
+   "w": "you?",
+   "s": 104.97,
+   "e": 105.4
+  },
+  {
+   "w": "Tell",
+   "s": 105.88,
+   "e": 105.88
+  },
+  {
+   "w": "me",
+   "s": 105.88,
+   "e": 105.89
+  },
+  {
+   "w": "in",
+   "s": 105.89,
+   "e": 105.96
+  },
+  {
+   "w": "the",
+   "s": 105.96,
+   "e": 106.13
+  },
+  {
+   "w": "comments.",
+   "s": 106.13,
+   "e": 106.82
+  }
+ ],
+ "captions": {
+  "style": "pill",
+  "place": "low"
+ },
+ "frames": [
+  {
+   "i": 0,
+   "start": 0,
+   "end": 2,
+   "beat": "hook",
+   "scene": "clip",
+   "props": {
+    "src": "hook",
+    "from": 0,
+    "fit": "cover",
+    "audio": false,
+    "overlay": {
+     "kind": "headline",
+     "text": "Your paycheck isn't the problem."
+    },
+    "accent": "problem."
+   },
+   "captions": false,
+   "enter": "cut",
+   "theirs": null,
+   "needs": "ai"
+  },
+  {
+   "i": 1,
+   "start": 2,
+   "end": 3.5,
+   "beat": "hook",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "The lack of",
+     "a plan is."
+    ],
+    "accent": "plan",
+    "tone": "stage"
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 2,
+   "start": 3.5,
+   "end": 7.15,
+   "beat": "setup",
+   "scene": "stage",
+   "props": {
+    "who": "alex",
+    "strip": "Meet Alex",
+    "place": "home",
+    "pops": [
+     {
+      "at": 0.12,
+      "kind": "text",
+      "text": "Meet Alex.",
+      "mood": "happy",
+      "action": "wave"
+     },
+     {
+      "say": "takes",
+      "kind": "prop",
+      "prop": "payslip",
+      "label": "Take-home pay",
+      "action": "stand"
+     },
+     {
+      "say": "$5,000",
+      "kind": "number",
+      "text": "$5,000",
+      "label": "Every month",
+      "mood": "proud"
+     }
+    ]
+   },
+   "captions": true,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 3,
+   "start": 7.15,
+   "end": 8.35,
+   "beat": "setup",
+   "scene": "calendar",
+   "props": {
+    "from": 1,
+    "to": 30,
+    "label": "Every single month",
+    "who": "alex"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 4,
+   "start": 8.35,
+   "end": 10.8,
+   "beat": "setup",
+   "scene": "counter",
+   "props": {
+    "label": "Left of Alex's pay",
+    "from": 5000,
+    "to": 0,
+    "endText": "Almost zero",
+    "say": "almost",
+    "tone": "bad",
+    "bar": true,
+    "barFrom": 1,
+    "barTo": 0.03,
+    "who": "alex"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 5,
+   "start": 10.8,
+   "end": 12.15,
+   "beat": "setup",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "shrug",
+    "label": "Sound familiar?",
+    "place": "plain"
+   },
+   "captions": true,
+   "enter": "pop",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 6,
+   "start": 12.15,
+   "end": 13,
+   "beat": "setup",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "Six rules"
+    ],
+    "accent": "Six",
+    "kicker": "Here are"
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 7,
+   "start": 13,
+   "end": 15.1,
+   "beat": "setup",
+   "scene": "list",
+   "props": {
+    "title": "To give that money a plan",
+    "items": [
+     "Housing",
+     "Essentials",
+     "Fun money",
+     "Emergency fund",
+     "Saving",
+     "Spending"
+    ],
+    "upTo": 0,
+    "tick": false
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 8,
+   "start": 15.1,
+   "end": 17.35,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 1,
+    "of": 6,
+    "title": "Watch your housing."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 9,
+   "start": 17.35,
+   "end": 20.4,
+   "beat": "proof",
+   "scene": "ring",
+   "props": {
+    "title": "Rent, of take-home pay",
+    "center": "30–35%",
+    "items": [
+     {
+      "label": "Rent",
+      "value": 32.5,
+      "display": "30–35%",
+      "say": "rent"
+     },
+     {
+      "label": "Everything else",
+      "value": 67.5,
+      "display": "The rest"
+     }
+    ],
+    "highlight": 0
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 10,
+   "start": 20.4,
+   "end": 22.9,
+   "beat": "proof",
+   "scene": "number",
+   "props": {
+    "value": "$1,500–$1,750",
+    "label": "For Alex",
+    "sub": "on rent, each month",
+    "tone": "stage",
+    "say": "$1,500"
+   },
+   "captions": true,
+   "enter": "pop",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 11,
+   "start": 22.9,
+   "end": 24.2,
+   "beat": "proof",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "happy",
+    "action": "hold",
+    "holds": "key",
+    "place": "home"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 12,
+   "start": 24.2,
+   "end": 26.95,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 2,
+    "of": 6,
+    "title": "Keep essentials around half."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 13,
+   "start": 26.95,
+   "end": 29.9,
+   "beat": "proof",
+   "scene": "list",
+   "props": {
+    "title": "Essentials",
+    "items": [
+     "Rent",
+     "Food",
+     "Transport",
+     "Bills",
+     "Insurance"
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 14,
+   "start": 29.9,
+   "end": 32.2,
+   "beat": "proof",
+   "scene": "number",
+   "props": {
+    "value": "$2,500",
+    "label": "Essentials, together",
+    "sub": "About half of $5,000",
+    "say": "$2,500"
+   },
+   "captions": true,
+   "enter": "pop",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 15,
+   "start": 32.2,
+   "end": 34.2,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 3,
+    "of": 6,
+    "title": "Give yourself fun money."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 16,
+   "start": 34.2,
+   "end": 40.35,
+   "beat": "proof",
+   "scene": "stage",
+   "props": {
+    "who": "alex",
+    "strip": "Fun money",
+    "step": [
+     3,
+     6
+    ],
+    "place": "shop",
+    "pops": [
+     {
+      "say": "completely",
+      "kind": "text",
+      "text": "Guilt-free.",
+      "tone": "stage",
+      "mood": "happy",
+      "holds": "coffee",
+      "action": "hold"
+     },
+     {
+      "say": "5%",
+      "kind": "number",
+      "text": "5–10%",
+      "label": "Of take-home pay"
+     },
+     {
+      "say": "$250",
+      "kind": "number",
+      "text": "$250–$500",
+      "label": "For Alex"
+     },
+     {
+      "at": 4.9,
+      "kind": "check",
+      "mood": "proud",
+      "holds": "wallet"
+     }
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 17,
+   "start": 40.35,
+   "end": 43.4,
+   "beat": "proof",
+   "scene": "quote",
+   "props": {
+    "text": "The trick is deciding the amount before you spend it.",
+    "accent": "before"
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 18,
+   "start": 43.4,
+   "end": 46.3,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 4,
+    "of": 6,
+    "title": "Build an emergency fund."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 19,
+   "start": 46.3,
+   "end": 49.1,
+   "beat": "proof",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "Three to six months",
+     "of essential costs."
+    ],
+    "accent": "Three six"
+   },
+   "captions": false,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 20,
+   "start": 49.1,
+   "end": 52.7,
+   "beat": "proof",
+   "scene": "bars",
+   "props": {
+    "title": "Alex's emergency fund",
+    "items": [
+     {
+      "label": "3 months",
+      "value": 7500,
+      "display": "$7,500",
+      "say": "$7,500"
+     },
+     {
+      "label": "6 months",
+      "value": 15000,
+      "display": "$15,000",
+      "say": "$15,000"
+     }
+    ],
+    "highlight": 1
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 21,
+   "start": 52.7,
+   "end": 55.2,
+   "beat": "proof",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "proud",
+    "action": "hold",
+    "holds": "jar",
+    "label": "Safe and easy to reach.",
+    "accent": "Safe",
+    "place": "home"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 22,
+   "start": 55.2,
+   "end": 56.75,
+   "beat": "proof",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "shocked",
+    "label": "Lost job. Surprise bill.",
+    "accent": "Surprise",
+    "place": "street"
+   },
+   "captions": true,
+   "enter": "pop",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 23,
+   "start": 56.75,
+   "end": 58.7,
+   "beat": "proof",
+   "scene": "notification",
+   "props": {
+    "app": "Bank",
+    "title": "Surprise bill",
+    "body": "Paid from your emergency fund",
+    "say": "crisis",
+    "tone": "good"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 24,
+   "start": 58.7,
+   "end": 61.05,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 5,
+    "of": 6,
+    "title": "Save every month."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 25,
+   "start": 61.05,
+   "end": 62.95,
+   "beat": "proof",
+   "scene": "ring",
+   "props": {
+    "title": "A strong goal",
+    "center": "20%",
+    "items": [
+     {
+      "label": "Saved",
+      "value": 20,
+      "display": "20%",
+      "say": "20%"
+     },
+     {
+      "label": "The rest",
+      "value": 80,
+      "display": "80%"
+     }
+    ],
+    "highlight": 0
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 26,
+   "start": 62.95,
+   "end": 65.35,
+   "beat": "proof",
+   "scene": "number",
+   "props": {
+    "value": "$1,000",
+    "label": "Alex saves",
+    "sub": "every month",
+    "tone": "stage",
+    "say": "$1,000"
+   },
+   "captions": true,
+   "enter": "pop",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 27,
+   "start": 65.35,
+   "end": 66.55,
+   "beat": "proof",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "thinking",
+    "label": "Can't do that yet?",
+    "place": "desk"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 28,
+   "start": 66.55,
+   "end": 69.95,
+   "beat": "proof",
+   "scene": "bars",
+   "props": {
+    "title": "Start small",
+    "items": [
+     {
+      "label": "Start at",
+      "value": 5,
+      "display": "5%",
+      "say": "5%"
+     },
+     {
+      "label": "Then",
+      "value": 10,
+      "display": "10%",
+      "say": "10%"
+     },
+     {
+      "label": "Then more",
+      "value": 20,
+      "display": "More",
+      "say": "more"
+     }
+    ],
+    "highlight": 2
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 29,
+   "start": 69.95,
+   "end": 72.95,
+   "beat": "proof",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "The habit matters",
+     "more than the number."
+    ],
+    "accent": "habit"
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 30,
+   "start": 72.95,
+   "end": 76.1,
+   "beat": "proof",
+   "scene": "rule",
+   "props": {
+    "n": 6,
+    "of": 6,
+    "title": "Know your monthly spending."
+   },
+   "captions": false,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 31,
+   "start": 76.1,
+   "end": 80.55,
+   "beat": "proof",
+   "scene": "stage",
+   "props": {
+    "who": "alex",
+    "strip": "Know your spending",
+    "step": [
+     6,
+     6
+    ],
+    "place": "desk",
+    "pops": [
+     {
+      "say": "$4,000",
+      "kind": "number",
+      "text": "$4,000",
+      "label": "Say Alex spends",
+      "mood": "worried"
+     },
+     {
+      "say": "$3,000",
+      "kind": "number",
+      "text": "$3,000",
+      "label": "Getting that to",
+      "mood": "happy"
+     }
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 32,
+   "start": 80.55,
+   "end": 82.75,
+   "beat": "proof",
+   "scene": "stage",
+   "props": {
+    "who": "alex",
+    "strip": "Know your spending",
+    "step": [
+     6,
+     6
+    ],
+    "place": "desk",
+    "pops": [
+     {
+      "say": "$1,000",
+      "kind": "number",
+      "text": "$1,000",
+      "label": "Freed up, every month",
+      "mood": "proud"
+     },
+     {
+      "say": "month",
+      "kind": "check"
+     }
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 33,
+   "start": 82.75,
+   "end": 85.2,
+   "beat": "payoff",
+   "scene": "split",
+   "props": {
+    "left": {
+     "label": "The key word",
+     "value": "Spending",
+     "tone": "stage",
+     "say": "spending"
+    },
+    "right": {
+     "label": "Not",
+     "value": "Income",
+     "say": "income"
+    },
+    "strike": 1
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 34,
+   "start": 85.2,
+   "end": 86.45,
+   "beat": "payoff",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "Every dollar you",
+     "don't need to spend"
+    ],
+    "accent": "don't"
+   },
+   "captions": false,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 35,
+   "start": 86.45,
+   "end": 88.25,
+   "beat": "payoff",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "happy",
+    "action": "walk-in",
+    "label": "Freedom, closer.",
+    "accent": "Freedom,",
+    "place": "street"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 36,
+   "start": 88.25,
+   "end": 90.55,
+   "beat": "payoff",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "Starting points,",
+     "not laws."
+    ],
+    "accent": "not laws."
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 37,
+   "start": 90.55,
+   "end": 92.2,
+   "beat": "payoff",
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "happy",
+    "action": "point",
+    "label": "Adjust them to your life.",
+    "accent": "your",
+    "place": "home"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 38,
+   "start": 92.2,
+   "end": 93.75,
+   "beat": "payoff",
+   "scene": "screen",
+   "props": {
+    "screen": 1,
+    "frame": "card",
+    "focus": "whole"
+   },
+   "captions": true,
+   "enter": "slide",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 39,
+   "start": 93.75,
+   "end": 96.45,
+   "beat": "payoff",
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "Nummo"
+    ],
+    "kicker": "An iPhone budgeting app",
+    "tone": "stage"
+   },
+   "captions": false,
+   "enter": "zoom",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 40,
+   "start": 96.45,
+   "end": 99,
+   "beat": "payoff",
+   "scene": "screen",
+   "props": {
+    "screen": 0,
+    "focus": "bottom",
+    "callout": "Bills, set aside",
+    "say": "bills"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 41,
+   "start": 99,
+   "end": 101.7,
+   "beat": "payoff",
+   "scene": "screen",
+   "props": {
+    "screen": 0,
+    "focus": "top",
+    "callout": "Today's number",
+    "say": "today's"
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 42,
+   "start": 101.7,
+   "end": 103.85,
+   "beat": "ask",
+   "scene": "list",
+   "props": {
+    "title": "Which rule are you following?",
+    "items": [
+     "Watch your housing",
+     "Essentials around half",
+     "Fun money, guilt-free",
+     "Emergency fund",
+     "Save every month",
+     "Know your spending"
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  },
+  {
+   "i": 43,
+   "start": 103.85,
+   "end": 107.23,
+   "beat": "ask",
+   "scene": "end",
+   "props": {
+    "line": "Which one is hardest for you?",
+    "accent": "hardest",
+    "screen": 0,
+    "app": "Nummo",
+    "cta": "Tell me in the comments"
+   },
+   "captions": false,
+   "enter": "cut",
+   "theirs": null,
+   "needs": null
+  }
+ ]
+}

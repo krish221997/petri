@@ -1,0 +1,47 @@
+{
+ "screens": [
+  "/Users/krishparekh/Desktop/ideas/nummo-launch/public/v33/cap/us_today_v3.png",
+  "/Users/krishparekh/Desktop/Nummo App Store screenshots/01-today.jpg"
+ ],
+ "fonts": [
+  {
+   "family": "Geist",
+   "weight": "300",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/Geist_300Light.ttf"
+  },
+  {
+   "family": "Geist",
+   "weight": "400",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/Geist_400Regular.ttf"
+  },
+  {
+   "family": "Geist",
+   "weight": "500",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/Geist_500Medium.ttf"
+  },
+  {
+   "family": "Geist",
+   "weight": "600",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/Geist_600SemiBold.ttf"
+  },
+  {
+   "family": "Geist Mono",
+   "weight": "400",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/GeistMono_400Regular.ttf"
+  },
+  {
+   "family": "Geist Mono",
+   "weight": "500",
+   "style": "normal",
+   "file": "/Users/krishparekh/one/use-case-engine/make-test/public/fonts/GeistMono_500Medium.ttf"
+  }
+ ],
+ "clips": {
+  "hook": "/Users/krishparekh/one/use-case-engine/petri-connect/data/media/usr_jsfnwv4x9x3z/cache/625f4d372be1ef3c.mp4"
+ }
+}

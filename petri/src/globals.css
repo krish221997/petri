@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ground: #F7F7F2; --ground2: #F0EFEA; --card: #FFFFFF; --ink: #0B0C0A; --muted: #57564F; --faint: #8F8B80;
+  --line: #E6E4DE; --strong: #D6D3CA; --green: #447D5D; --greenink: #2F6A4C; --agar: #E9F2EC; --agarink: #2F6A4C;
+  --amber: #8A5A3B; --amberbg: #F6EEE6; --indigo: #4F48B8; --indigobg: #EFEDFC; --danger: #B42318;
+  --dish-fill: radial-gradient(closest-side, rgba(68,125,93,.10), rgba(68,125,93,.04) 70%, rgba(68,125,93,0) 100%);
+  --rim: rgba(11,12,10,.13); --rim2: rgba(11,12,10,.06); --glass: rgba(255,255,255,.72); --shadow: 0 1px 2px rgba(11,12,10,.06), 0 12px 32px -12px rgba(11,12,10,.18);
+  --glow: 0 0 0 1px rgba(68,125,93,.10), 0 0 80px rgba(68,125,93,.10);
+  color-scheme: light;
+}
+.dark {
+  --ground: #0B0C0A; --ground2: #1B1B19; --card: #141412; --ink: #F7F7F2; --muted: #A8A69E; --faint: #5E5C56;
+  --line: #2A2A27; --strong: #3A3A36; --green: #447D5D; --greenink: #6FA98A; --agar: #16231C; --agarink: #9BE3BF;
+  --amber: #E7C3A6; --amberbg: #2A2019; --indigo: #C5C5FB; --indigobg: #1D1C33; --danger: #F4A29C;
+  --dish-fill: radial-gradient(closest-side, rgba(111,169,138,.20), rgba(68,125,93,.08) 70%, rgba(68,125,93,0) 100%);
+  --rim: rgba(155,227,191,.22); --rim2: rgba(155,227,191,.10); --glass: rgba(20,20,18,.72); --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px -12px rgba(0,0,0,.7);
+  --glow: 0 0 0 1px rgba(155,227,191,.14), 0 0 120px rgba(111,169,138,.22);
+  color-scheme: dark;
+}
+html, body { background: var(--ground); color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.label { font-family: "DM Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; line-height: 15px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Always-dark feature surface: ink in light mode, a lifted charcoal with a rim in dark mode. */
+.night { background: #0B0C0A; color: #F7F7F2; }
+.dark .night { background: #1B1B18; box-shadow: inset 0 0 0 1px #34342F; }
+
+/* v7: a colony that is still growing */
+@keyframes petri-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.45); opacity: 0; } }
+.petri-pulse { animation: petri-pulse 2.2s cubic-bezier(.2,.7,.3,1) infinite; }
+@keyframes petri-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.petri-rise { animation: petri-rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.bench { background: radial-gradient(ellipse 70% 80% at 66% 50%, #1D1E1B 0%, #121311 45%, #0B0C0A 80%); color: #F7F7F2; }
+
+@keyframes petri-scan { from { top: -120px; } to { top: calc(100% - 24px); } }
+@keyframes petri-sweep { from { top: -120px; } to { top: 100%; } }
+@keyframes petri-fill { from { width: 0%; } to { width: 100%; } }
+
+/* v10: the workspace rail sits fixed on the left; the page moves over for it */
+@media (min-width: 1024px) { body:has(.petri-rail) #root { padding-left: 256px; } }

@@ -1,0 +1,29 @@
+# Petri: only the app (petri/) and its server (petri-connect/) are kept. Everything else here is scratch.
+/*
+!/.gitignore
+!/README.md
+!/petri/
+!/petri-connect/
+
+# never: secrets, sessions, personal data, generated media
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+cookie*.txt
+node_modules
+petri-connect/data/
+petri-connect/scans/
+petri-connect/video/out/
+petri-connect/video/work/
+petri-connect/video/.bundle/
+petri/public/shots/
+petri/public/v12/
+petri/jobs/
+*.log
+*.tmp
+.DS_Store
+petri/.vite/
+petri/public/ref/
+petri-connect/tts.json

@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+import { readdirSync, writeFileSync } from "node:fs";
+const [dir, out, filter, scale] = process.argv.slice(2);
+const files = readdirSync(dir).filter(f => f.endsWith(".png") && f.includes(filter || "")).sort();
+const s = +(scale || 0.5);
+writeFileSync(dir + "/m.html", `<body style="margin:0;background:#888;display:flex;gap:12px;align-items:flex-start;padding:12px">${files.map(f => `<div><div style="font:12px sans-serif;color:#fff">${f}</div><img src="${f}" style="width:${(+process.env.W||390)*s}px;display:block"></div>`).join("")}</body>`);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: Math.ceil(files.length * ((+process.env.W||390) * s + 12) + 24), height: 600 } });
+await p.goto("file://" + dir + "/m.html"); await p.waitForTimeout(500);
+await p.screenshot({ path: out, fullPage: true }); await b.close();

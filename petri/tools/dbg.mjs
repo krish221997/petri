@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const [url] = process.argv.slice(2);
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("pageerror", (e) => console.log("PAGEERR", e.message.slice(0, 400)));
+p.on("console", (m) => console.log("CONSOLE", m.type(), m.text().slice(0, 300)));
+p.on("response", (r) => { if (r.status() >= 400) console.log("HTTP", r.status(), r.url().slice(0, 150)); });
+await p.goto(url, { waitUntil: "networkidle" });
+await p.waitForTimeout(3000);
+console.log("URL", p.url());
+console.log("BODY", (await p.evaluate(() => document.body.innerText)).slice(0, 500));
+await b.close();

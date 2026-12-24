@@ -1,0 +1,400 @@
+{
+ "v": 1,
+ "fps": 30,
+ "w": 1080,
+ "h": 1920,
+ "secs": 51,
+ "cast": [
+  {
+   "id": "alex",
+   "name": "Alex",
+   "skin": "#C98E68",
+   "hair": "#6B4A33",
+   "hairStyle": "curly",
+   "top": "#BAB2FF",
+   "bottom": "#6F78C9",
+   "extra": "none"
+  },
+  {
+   "id": "sam",
+   "name": "Sam",
+   "skin": "#8D5A3B",
+   "hair": "#1E1A17",
+   "hairStyle": "bun",
+   "top": "#13865A",
+   "bottom": "#FDFBF1",
+   "extra": "glasses"
+  }
+ ],
+ "audio": {
+  "voice": null,
+  "music": null,
+  "sfx": false
+ },
+ "words": [],
+ "captions": {
+  "style": "pill",
+  "place": "low"
+ },
+ "frames": [
+  {
+   "i": 0,
+   "start": 0,
+   "end": 3,
+   "scene": "headline",
+   "props": {
+    "lines": [
+     "The lack of",
+     "a plan is."
+    ],
+    "accent": "plan",
+    "tone": "stage"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 1,
+   "start": 3,
+   "end": 6,
+   "scene": "character",
+   "props": {
+    "who": "alex",
+    "mood": "happy",
+    "action": "wave",
+    "label": "Meet Alex.",
+    "place": "home"
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  },
+  {
+   "i": 2,
+   "start": 6,
+   "end": 9,
+   "scene": "duo",
+   "props": {
+    "left": "alex",
+    "right": "sam",
+    "speaker": "right",
+    "bubble": "Where did it all go?",
+    "moodLeft": "worried",
+    "moodRight": "thinking",
+    "place": "home"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 3,
+   "start": 9,
+   "end": 12,
+   "scene": "counter",
+   "props": {
+    "label": "Left of Alex's pay",
+    "from": 5000,
+    "to": 0,
+    "endText": "Almost zero",
+    "say": "almost",
+    "tone": "bad",
+    "bar": true,
+    "barFrom": 1,
+    "barTo": 0.03,
+    "who": "alex"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 4,
+   "start": 12,
+   "end": 15,
+   "scene": "number",
+   "props": {
+    "value": "$1,500–$1,750",
+    "label": "For Alex",
+    "sub": "on rent, each month",
+    "tone": "stage",
+    "say": "$1,500"
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  },
+  {
+   "i": 5,
+   "start": 15,
+   "end": 18,
+   "scene": "rule",
+   "props": {
+    "n": 1,
+    "of": 6,
+    "title": "Watch your housing."
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 6,
+   "start": 18,
+   "end": 21,
+   "scene": "split",
+   "props": {
+    "left": {
+     "label": "The key word",
+     "value": "Spending",
+     "tone": "stage",
+     "say": "spending"
+    },
+    "right": {
+     "label": "Not",
+     "value": "Income",
+     "say": "income"
+    },
+    "strike": 1
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 7,
+   "start": 21,
+   "end": 24,
+   "scene": "bars",
+   "props": {
+    "title": "Alex's emergency fund",
+    "items": [
+     {
+      "label": "3 months",
+      "value": 7500,
+      "display": "$7,500",
+      "say": "$7,500"
+     },
+     {
+      "label": "6 months",
+      "value": 15000,
+      "display": "$15,000",
+      "say": "$15,000"
+     }
+    ],
+    "highlight": 1
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  },
+  {
+   "i": 8,
+   "start": 24,
+   "end": 27,
+   "scene": "ring",
+   "props": {
+    "title": "A strong goal",
+    "center": "20%",
+    "items": [
+     {
+      "label": "Saved",
+      "value": 20,
+      "display": "20%",
+      "say": "20%"
+     },
+     {
+      "label": "The rest",
+      "value": 80,
+      "display": "80%"
+     }
+    ],
+    "highlight": 0
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 9,
+   "start": 27,
+   "end": 30,
+   "scene": "list",
+   "props": {
+    "title": "Essentials",
+    "items": [
+     "Rent",
+     "Food",
+     "Transport",
+     "Bills",
+     "Insurance"
+    ]
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 10,
+   "start": 30,
+   "end": 33,
+   "scene": "notification",
+   "props": {
+    "app": "Bank",
+    "title": "Surprise bill",
+    "body": "Paid from your emergency fund",
+    "say": "crisis",
+    "tone": "good"
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  },
+  {
+   "i": 11,
+   "start": 33,
+   "end": 36,
+   "scene": "calendar",
+   "props": {
+    "from": 1,
+    "to": 30,
+    "label": "Every single month",
+    "who": "alex"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 12,
+   "start": 36,
+   "end": 39,
+   "scene": "quote",
+   "props": {
+    "text": "The trick is deciding the amount before you spend it.",
+    "accent": "before"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 13,
+   "start": 39,
+   "end": 42,
+   "scene": "screen",
+   "props": {
+    "screen": 0,
+    "focus": "top",
+    "callout": "Today's number",
+    "say": "today's"
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  },
+  {
+   "i": 14,
+   "start": 42,
+   "end": 45,
+   "scene": "end",
+   "props": {
+    "line": "Which one is hardest for you?",
+    "accent": "hardest",
+    "screen": 0,
+    "app": "Nummo",
+    "cta": "Tell me in the comments"
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": null
+  },
+  {
+   "i": 15,
+   "start": 45,
+   "end": 48,
+   "scene": "clip",
+   "props": {
+    "src": "hook",
+    "fit": "cover",
+    "overlay": {
+     "kind": "headline",
+     "text": "Your paycheck isn't the problem."
+    },
+    "accent": "problem."
+   },
+   "captions": true,
+   "enter": "cut",
+   "needs": "ai"
+  },
+  {
+   "i": 16,
+   "start": 48,
+   "end": 51,
+   "scene": "stage",
+   "props": {
+    "who": "alex",
+    "strip": "Fun money",
+    "step": [
+     3,
+     6
+    ],
+    "place": "shop",
+    "pops": [
+     {
+      "say": "completely",
+      "kind": "text",
+      "text": "Guilt-free.",
+      "tone": "stage",
+      "mood": "happy",
+      "holds": "coffee",
+      "action": "hold"
+     },
+     {
+      "say": "5%",
+      "kind": "number",
+      "text": "5–10%",
+      "label": "Of take-home pay"
+     },
+     {
+      "say": "$250",
+      "kind": "number",
+      "text": "$250–$500",
+      "label": "For Alex"
+     },
+     {
+      "at": 4.9,
+      "kind": "check",
+      "mood": "proud",
+      "holds": "wallet"
+     }
+    ]
+   },
+   "captions": true,
+   "enter": "pop",
+   "needs": null
+  }
+ ],
+ "look": {
+  "bg": "#FDFBF1",
+  "surface": "#FFFFFF",
+  "ink": "#14152B",
+  "inkOnBg": "#14152B",
+  "muted": "#6E6C78",
+  "accent": "#BAB2FF",
+  "accentInk": "#14152B",
+  "action": "#4B55E6",
+  "good": "#13865A",
+  "bad": "#C93C33",
+  "warn": "#B4561C",
+  "fonts": {
+   "display": "Geist",
+   "body": "Geist",
+   "numbers": "Geist",
+   "mono": "Geist Mono"
+  },
+  "radius": 30,
+  "mode": "light"
+ }
+}

@@ -1,0 +1,1279 @@
+{
+"countries": [
+{
+"code": "AF",
+"name": "Afghanistan",
+"lang": "fa"
+},
+{
+"code": "AL",
+"name": "Albania",
+"lang": "sq",
+"regions": [
+"eu"
+]
+},
+{
+"code": "DZ",
+"name": "Algeria",
+"lang": "ar"
+},
+{
+"code": "AD",
+"name": "Andorra",
+"lang": "ca",
+"regions": [
+"eu"
+]
+},
+{
+"code": "AO",
+"name": "Angola",
+"lang": "pt"
+},
+{
+"code": "AG",
+"name": "Antigua and Barbuda",
+"lang": "en"
+},
+{
+"code": "AR",
+"name": "Argentina",
+"lang": "es"
+},
+{
+"code": "AM",
+"name": "Armenia",
+"lang": "hy"
+},
+{
+"code": "AU",
+"name": "Australia",
+"lang": "en",
+"regions": [
+"en"
+]
+},
+{
+"code": "AT",
+"name": "Austria",
+"lang": "de",
+"regions": [
+"eu"
+]
+},
+{
+"code": "AZ",
+"name": "Azerbaijan",
+"lang": "az"
+},
+{
+"code": "BS",
+"name": "Bahamas",
+"lang": "en",
+"short": "the Bahamas"
+},
+{
+"code": "BH",
+"name": "Bahrain",
+"lang": "ar",
+"regions": [
+"gulf"
+]
+},
+{
+"code": "BD",
+"name": "Bangladesh",
+"lang": "bn",
+"regions": [
+"sa"
+]
+},
+{
+"code": "BB",
+"name": "Barbados",
+"lang": "en"
+},
+{
+"code": "BY",
+"name": "Belarus",
+"lang": "ru",
+"regions": [
+"eu"
+]
+},
+{
+"code": "BE",
+"name": "Belgium",
+"lang": "nl",
+"regions": [
+"eu"
+]
+},
+{
+"code": "BZ",
+"name": "Belize",
+"lang": "en"
+},
+{
+"code": "BJ",
+"name": "Benin",
+"lang": "fr"
+},
+{
+"code": "BT",
+"name": "Bhutan",
+"lang": "dz",
+"regions": [
+"sa"
+]
+},
+{
+"code": "BO",
+"name": "Bolivia",
+"lang": "es"
+},
+{
+"code": "BA",
+"name": "Bosnia and Herzegovina",
+"lang": "bs",
+"regions": [
+"eu"
+]
+},
+{
+"code": "BW",
+"name": "Botswana",
+"lang": "en"
+},
+{
+"code": "BR",
+"name": "Brazil",
+"lang": "pt"
+},
+{
+"code": "BN",
+"name": "Brunei",
+"lang": "ms"
+},
+{
+"code": "BG",
+"name": "Bulgaria",
+"lang": "bg",
+"regions": [
+"eu"
+]
+},
+{
+"code": "BF",
+"name": "Burkina Faso",
+"lang": "fr"
+},
+{
+"code": "BI",
+"name": "Burundi",
+"lang": "fr"
+},
+{
+"code": "CV",
+"name": "Cabo Verde",
+"lang": "pt"
+},
+{
+"code": "KH",
+"name": "Cambodia",
+"lang": "km"
+},
+{
+"code": "CM",
+"name": "Cameroon",
+"lang": "fr"
+},
+{
+"code": "CA",
+"name": "Canada",
+"lang": "en",
+"regions": [
+"en"
+]
+},
+{
+"code": "CF",
+"name": "Central African Republic",
+"lang": "fr",
+"short": "the Central African Republic"
+},
+{
+"code": "TD",
+"name": "Chad",
+"lang": "fr"
+},
+{
+"code": "CL",
+"name": "Chile",
+"lang": "es"
+},
+{
+"code": "CN",
+"name": "China",
+"lang": "zh"
+},
+{
+"code": "CO",
+"name": "Colombia",
+"lang": "es"
+},
+{
+"code": "KM",
+"name": "Comoros",
+"lang": "fr"
+},
+{
+"code": "CG",
+"name": "Congo",
+"lang": "fr"
+},
+{
+"code": "CD",
+"name": "DR Congo",
+"lang": "fr",
+"short": "the DR Congo"
+},
+{
+"code": "CR",
+"name": "Costa Rica",
+"lang": "es"
+},
+{
+"code": "CI",
+"name": "Côte d'Ivoire",
+"lang": "fr"
+},
+{
+"code": "HR",
+"name": "Croatia",
+"lang": "hr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "CU",
+"name": "Cuba",
+"lang": "es"
+},
+{
+"code": "CY",
+"name": "Cyprus",
+"lang": "el",
+"regions": [
+"eu"
+]
+},
+{
+"code": "CZ",
+"name": "Czechia",
+"lang": "cs",
+"regions": [
+"eu"
+],
+"short": "Czechia"
+},
+{
+"code": "DK",
+"name": "Denmark",
+"lang": "da",
+"regions": [
+"eu"
+]
+},
+{
+"code": "DJ",
+"name": "Djibouti",
+"lang": "fr"
+},
+{
+"code": "DM",
+"name": "Dominica",
+"lang": "en"
+},
+{
+"code": "DO",
+"name": "Dominican Republic",
+"lang": "es",
+"short": "the Dominican Republic"
+},
+{
+"code": "EC",
+"name": "Ecuador",
+"lang": "es"
+},
+{
+"code": "EG",
+"name": "Egypt",
+"lang": "ar"
+},
+{
+"code": "SV",
+"name": "El Salvador",
+"lang": "es"
+},
+{
+"code": "GQ",
+"name": "Equatorial Guinea",
+"lang": "es"
+},
+{
+"code": "ER",
+"name": "Eritrea",
+"lang": "ti"
+},
+{
+"code": "EE",
+"name": "Estonia",
+"lang": "et",
+"regions": [
+"eu"
+]
+},
+{
+"code": "SZ",
+"name": "Eswatini",
+"lang": "en"
+},
+{
+"code": "ET",
+"name": "Ethiopia",
+"lang": "am"
+},
+{
+"code": "FJ",
+"name": "Fiji",
+"lang": "en"
+},
+{
+"code": "FI",
+"name": "Finland",
+"lang": "fi",
+"regions": [
+"eu"
+]
+},
+{
+"code": "FR",
+"name": "France",
+"lang": "fr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "GA",
+"name": "Gabon",
+"lang": "fr"
+},
+{
+"code": "GM",
+"name": "Gambia",
+"lang": "en",
+"short": "the Gambia"
+},
+{
+"code": "GE",
+"name": "Georgia",
+"lang": "ka"
+},
+{
+"code": "DE",
+"name": "Germany",
+"lang": "de",
+"regions": [
+"eu"
+]
+},
+{
+"code": "GH",
+"name": "Ghana",
+"lang": "en"
+},
+{
+"code": "GR",
+"name": "Greece",
+"lang": "el",
+"regions": [
+"eu"
+]
+},
+{
+"code": "GD",
+"name": "Grenada",
+"lang": "en"
+},
+{
+"code": "GT",
+"name": "Guatemala",
+"lang": "es"
+},
+{
+"code": "GN",
+"name": "Guinea",
+"lang": "fr"
+},
+{
+"code": "GW",
+"name": "Guinea-Bissau",
+"lang": "pt"
+},
+{
+"code": "GY",
+"name": "Guyana",
+"lang": "en"
+},
+{
+"code": "HT",
+"name": "Haiti",
+"lang": "fr"
+},
+{
+"code": "VA",
+"name": "Holy See",
+"lang": "it",
+"regions": [
+"eu"
+],
+"short": "the Holy See"
+},
+{
+"code": "HN",
+"name": "Honduras",
+"lang": "es"
+},
+{
+"code": "HU",
+"name": "Hungary",
+"lang": "hu",
+"regions": [
+"eu"
+]
+},
+{
+"code": "IS",
+"name": "Iceland",
+"lang": "is",
+"regions": [
+"eu"
+]
+},
+{
+"code": "IN",
+"name": "India",
+"lang": "hi",
+"regions": [
+"sa"
+]
+},
+{
+"code": "ID",
+"name": "Indonesia",
+"lang": "id"
+},
+{
+"code": "IR",
+"name": "Iran",
+"lang": "fa"
+},
+{
+"code": "IQ",
+"name": "Iraq",
+"lang": "ar"
+},
+{
+"code": "IE",
+"name": "Ireland",
+"lang": "en",
+"regions": [
+"en",
+"eu"
+]
+},
+{
+"code": "IL",
+"name": "Israel",
+"lang": "he"
+},
+{
+"code": "IT",
+"name": "Italy",
+"lang": "it",
+"regions": [
+"eu"
+]
+},
+{
+"code": "JM",
+"name": "Jamaica",
+"lang": "en"
+},
+{
+"code": "JP",
+"name": "Japan",
+"lang": "ja"
+},
+{
+"code": "JO",
+"name": "Jordan",
+"lang": "ar"
+},
+{
+"code": "KZ",
+"name": "Kazakhstan",
+"lang": "kk"
+},
+{
+"code": "KE",
+"name": "Kenya",
+"lang": "sw"
+},
+{
+"code": "KI",
+"name": "Kiribati",
+"lang": "en"
+},
+{
+"code": "KW",
+"name": "Kuwait",
+"lang": "ar",
+"regions": [
+"gulf"
+]
+},
+{
+"code": "KG",
+"name": "Kyrgyzstan",
+"lang": "ky"
+},
+{
+"code": "LA",
+"name": "Laos",
+"lang": "lo"
+},
+{
+"code": "LV",
+"name": "Latvia",
+"lang": "lv",
+"regions": [
+"eu"
+]
+},
+{
+"code": "LB",
+"name": "Lebanon",
+"lang": "ar"
+},
+{
+"code": "LS",
+"name": "Lesotho",
+"lang": "en"
+},
+{
+"code": "LR",
+"name": "Liberia",
+"lang": "en"
+},
+{
+"code": "LY",
+"name": "Libya",
+"lang": "ar"
+},
+{
+"code": "LI",
+"name": "Liechtenstein",
+"lang": "de",
+"regions": [
+"eu"
+]
+},
+{
+"code": "LT",
+"name": "Lithuania",
+"lang": "lt",
+"regions": [
+"eu"
+]
+},
+{
+"code": "LU",
+"name": "Luxembourg",
+"lang": "fr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "MG",
+"name": "Madagascar",
+"lang": "mg"
+},
+{
+"code": "MW",
+"name": "Malawi",
+"lang": "en"
+},
+{
+"code": "MY",
+"name": "Malaysia",
+"lang": "ms"
+},
+{
+"code": "MV",
+"name": "Maldives",
+"lang": "dv",
+"regions": [
+"sa"
+],
+"short": "the Maldives"
+},
+{
+"code": "ML",
+"name": "Mali",
+"lang": "fr"
+},
+{
+"code": "MT",
+"name": "Malta",
+"lang": "mt",
+"regions": [
+"eu"
+]
+},
+{
+"code": "MH",
+"name": "Marshall Islands",
+"lang": "en",
+"short": "the Marshall Islands"
+},
+{
+"code": "MR",
+"name": "Mauritania",
+"lang": "ar"
+},
+{
+"code": "MU",
+"name": "Mauritius",
+"lang": "en"
+},
+{
+"code": "MX",
+"name": "Mexico",
+"lang": "es"
+},
+{
+"code": "FM",
+"name": "Micronesia",
+"lang": "en"
+},
+{
+"code": "MD",
+"name": "Moldova",
+"lang": "ro",
+"regions": [
+"eu"
+]
+},
+{
+"code": "MC",
+"name": "Monaco",
+"lang": "fr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "MN",
+"name": "Mongolia",
+"lang": "mn"
+},
+{
+"code": "ME",
+"name": "Montenegro",
+"lang": "sr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "MA",
+"name": "Morocco",
+"lang": "ar"
+},
+{
+"code": "MZ",
+"name": "Mozambique",
+"lang": "pt"
+},
+{
+"code": "MM",
+"name": "Myanmar",
+"lang": "my"
+},
+{
+"code": "NA",
+"name": "Namibia",
+"lang": "en"
+},
+{
+"code": "NR",
+"name": "Nauru",
+"lang": "en"
+},
+{
+"code": "NP",
+"name": "Nepal",
+"lang": "ne",
+"regions": [
+"sa"
+]
+},
+{
+"code": "NL",
+"name": "Netherlands",
+"lang": "nl",
+"regions": [
+"eu"
+],
+"short": "the Netherlands"
+},
+{
+"code": "NZ",
+"name": "New Zealand",
+"lang": "en",
+"regions": [
+"en"
+]
+},
+{
+"code": "NI",
+"name": "Nicaragua",
+"lang": "es"
+},
+{
+"code": "NE",
+"name": "Niger",
+"lang": "fr"
+},
+{
+"code": "NG",
+"name": "Nigeria",
+"lang": "en"
+},
+{
+"code": "KP",
+"name": "North Korea",
+"lang": "ko"
+},
+{
+"code": "MK",
+"name": "North Macedonia",
+"lang": "mk",
+"regions": [
+"eu"
+]
+},
+{
+"code": "NO",
+"name": "Norway",
+"lang": "no",
+"regions": [
+"eu"
+]
+},
+{
+"code": "OM",
+"name": "Oman",
+"lang": "ar",
+"regions": [
+"gulf"
+]
+},
+{
+"code": "PK",
+"name": "Pakistan",
+"lang": "ur",
+"regions": [
+"sa"
+]
+},
+{
+"code": "PW",
+"name": "Palau",
+"lang": "en"
+},
+{
+"code": "PS",
+"name": "Palestine",
+"lang": "ar"
+},
+{
+"code": "PA",
+"name": "Panama",
+"lang": "es"
+},
+{
+"code": "PG",
+"name": "Papua New Guinea",
+"lang": "en"
+},
+{
+"code": "PY",
+"name": "Paraguay",
+"lang": "es"
+},
+{
+"code": "PE",
+"name": "Peru",
+"lang": "es"
+},
+{
+"code": "PH",
+"name": "Philippines",
+"lang": "tl",
+"short": "the Philippines"
+},
+{
+"code": "PL",
+"name": "Poland",
+"lang": "pl",
+"regions": [
+"eu"
+]
+},
+{
+"code": "PT",
+"name": "Portugal",
+"lang": "pt",
+"regions": [
+"eu"
+]
+},
+{
+"code": "QA",
+"name": "Qatar",
+"lang": "ar",
+"regions": [
+"gulf"
+]
+},
+{
+"code": "RO",
+"name": "Romania",
+"lang": "ro",
+"regions": [
+"eu"
+]
+},
+{
+"code": "RU",
+"name": "Russia",
+"lang": "ru",
+"regions": [
+"eu"
+]
+},
+{
+"code": "RW",
+"name": "Rwanda",
+"lang": "rw"
+},
+{
+"code": "KN",
+"name": "Saint Kitts and Nevis",
+"lang": "en"
+},
+{
+"code": "LC",
+"name": "Saint Lucia",
+"lang": "en"
+},
+{
+"code": "VC",
+"name": "Saint Vincent and the Grenadines",
+"lang": "en"
+},
+{
+"code": "WS",
+"name": "Samoa",
+"lang": "sm"
+},
+{
+"code": "SM",
+"name": "San Marino",
+"lang": "it",
+"regions": [
+"eu"
+]
+},
+{
+"code": "ST",
+"name": "Sao Tome and Principe",
+"lang": "pt"
+},
+{
+"code": "SA",
+"name": "Saudi Arabia",
+"lang": "ar",
+"regions": [
+"gulf"
+]
+},
+{
+"code": "SN",
+"name": "Senegal",
+"lang": "fr"
+},
+{
+"code": "RS",
+"name": "Serbia",
+"lang": "sr",
+"regions": [
+"eu"
+]
+},
+{
+"code": "SC",
+"name": "Seychelles",
+"lang": "en"
+},
+{
+"code": "SL",
+"name": "Sierra Leone",
+"lang": "en"
+},
+{
+"code": "SG",
+"name": "Singapore",
+"lang": "en"
+},
+{
+"code": "SK",
+"name": "Slovakia",
+"lang": "sk",
+"regions": [
+"eu"
+]
+},
+{
+"code": "SI",
+"name": "Slovenia",
+"lang": "sl",
+"regions": [
+"eu"
+]
+},
+{
+"code": "SB",
+"name": "Solomon Islands",
+"lang": "en",
+"short": "the Solomon Islands"
+},
+{
+"code": "SO",
+"name": "Somalia",
+"lang": "so"
+},
+{
+"code": "ZA",
+"name": "South Africa",
+"lang": "en"
+},
+{
+"code": "KR",
+"name": "South Korea",
+"lang": "ko"
+},
+{
+"code": "SS",
+"name": "South Sudan",
+"lang": "en"
+},
+{
+"code": "ES",
+"name": "Spain",
+"lang": "es",
+"regions": [
+"eu"
+]
+},
+{
+"code": "LK",
+"name": "Sri Lanka",
+"lang": "si",
+"regions": [
+"sa"
+]
+},
+{
+"code": "SD",
+"name": "Sudan",
+"lang": "ar"
+},
+{
+"code": "SR",
+"name": "Suriname",
+"lang": "nl"
+},
+{
+"code": "SE",
+"name": "Sweden",
+"lang": "sv",
+"regions": [
+"eu"
+]
+},
+{
+"code": "CH",
+"name": "Switzerland",
+"lang": "de",
+"regions": [
+"eu"
+]
+},
+{
+"code": "SY",
+"name": "Syria",
+"lang": "ar"
+},
+{
+"code": "TJ",
+"name": "Tajikistan",
+"lang": "tg"
+},
+{
+"code": "TZ",
+"name": "Tanzania",
+"lang": "sw"
+},
+{
+"code": "TH",
+"name": "Thailand",
+"lang": "th"
+},
+{
+"code": "TL",
+"name": "Timor-Leste",
+"lang": "pt"
+},
+{
+"code": "TG",
+"name": "Togo",
+"lang": "fr"
+},
+{
+"code": "TO",
+"name": "Tonga",
+"lang": "en"
+},
+{
+"code": "TT",
+"name": "Trinidad and Tobago",
+"lang": "en"
+},
+{
+"code": "TN",
+"name": "Tunisia",
+"lang": "ar"
+},
+{
+"code": "TR",
+"name": "Türkiye",
+"lang": "tr"
+},
+{
+"code": "TM",
+"name": "Turkmenistan",
+"lang": "tk"
+},
+{
+"code": "TV",
+"name": "Tuvalu",
+"lang": "en"
+},
+{
+"code": "UG",
+"name": "Uganda",
+"lang": "en"
+},
+{
+"code": "UA",
+"name": "Ukraine",
+"lang": "uk",
+"regions": [
+"eu"
+]
+},
+{
+"code": "AE",
+"name": "United Arab Emirates",
+"lang": "ar",
+"regions": [
+"gulf"
+],
+"short": "the UAE"
+},
+{
+"code": "GB",
+"name": "United Kingdom",
+"lang": "en",
+"regions": [
+"en",
+"eu"
+],
+"short": "the UK"
+},
+{
+"code": "US",
+"name": "United States",
+"lang": "en",
+"regions": [
+"en"
+],
+"short": "the US"
+},
+{
+"code": "UY",
+"name": "Uruguay",
+"lang": "es"
+},
+{
+"code": "UZ",
+"name": "Uzbekistan",
+"lang": "uz"
+},
+{
+"code": "VU",
+"name": "Vanuatu",
+"lang": "en"
+},
+{
+"code": "VE",
+"name": "Venezuela",
+"lang": "es"
+},
+{
+"code": "VN",
+"name": "Vietnam",
+"lang": "vi"
+},
+{
+"code": "YE",
+"name": "Yemen",
+"lang": "ar"
+},
+{
+"code": "ZM",
+"name": "Zambia",
+"lang": "en"
+},
+{
+"code": "ZW",
+"name": "Zimbabwe",
+"lang": "en"
+}
+],
+"languages": {
+"en": "English",
+"hi": "Hindi",
+"ar": "Arabic",
+"es": "Spanish",
+"fr": "French",
+"pt": "Portuguese",
+"de": "German",
+"it": "Italian",
+"nl": "Dutch",
+"ja": "Japanese",
+"ko": "Korean",
+"zh": "Chinese",
+"id": "Indonesian",
+"ms": "Malay",
+"tr": "Turkish",
+"ru": "Russian",
+"pl": "Polish",
+"uk": "Ukrainian",
+"bn": "Bengali",
+"ur": "Urdu",
+"ta": "Tamil",
+"te": "Telugu",
+"mr": "Marathi",
+"gu": "Gujarati",
+"pa": "Punjabi",
+"kn": "Kannada",
+"ml": "Malayalam",
+"vi": "Vietnamese",
+"th": "Thai",
+"tl": "Filipino",
+"sv": "Swedish",
+"da": "Danish",
+"no": "Norwegian",
+"fi": "Finnish",
+"el": "Greek",
+"he": "Hebrew",
+"fa": "Persian",
+"ro": "Romanian",
+"cs": "Czech",
+"hu": "Hungarian",
+"sw": "Swahili",
+"sq": "Albanian",
+"ca": "Catalan",
+"hy": "Armenian",
+"az": "Azerbaijani",
+"dz": "Dzongkha",
+"bs": "Bosnian",
+"bg": "Bulgarian",
+"km": "Khmer",
+"hr": "Croatian",
+"ti": "Tigrinya",
+"et": "Estonian",
+"am": "Amharic",
+"ka": "Georgian",
+"is": "Icelandic",
+"kk": "Kazakh",
+"ky": "Kyrgyz",
+"lo": "Lao",
+"lv": "Latvian",
+"lt": "Lithuanian",
+"mg": "Malagasy",
+"dv": "Dhivehi",
+"mt": "Maltese",
+"mn": "Mongolian",
+"sr": "Serbian",
+"my": "Burmese",
+"ne": "Nepali",
+"mk": "Macedonian",
+"rw": "Kinyarwanda",
+"sm": "Samoan",
+"sk": "Slovak",
+"sl": "Slovenian",
+"so": "Somali",
+"si": "Sinhala",
+"tg": "Tajik",
+"tk": "Turkmen",
+"uz": "Uzbek"
+},
+"regions": [
+{
+"id": "en",
+"label": "English-speaking"
+},
+{
+"id": "eu",
+"label": "Europe"
+},
+{
+"id": "gulf",
+"label": "Gulf"
+},
+{
+"id": "sa",
+"label": "South Asia"
+}
+]
+}
