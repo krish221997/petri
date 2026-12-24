@@ -3,13 +3,14 @@
 // sealed on this computer (lib/tokens.mjs). A timer refreshes ten minutes ahead of expiry; the SDK
 // refreshes once more on a 401 and clears the pair only when One says the grant is dead.
 // Calls go from this computer straight to One's passthrough API. No ONE_SECRET, no CLI.
-import { DATA, SDK } from "./env.mjs";
+import { DATA } from "./env.mjs";
 import { appendLine } from "./files.mjs";
 import { signedIn, tokenStore } from "./tokens.mjs";
 import { makeResolver, NEEDS } from "./resolve.mjs";
 
-const { createOneConnect, fillPath } = await import(`${SDK}/server/index.esm.js`);
-const { createOneConnectHandlers } = await import(`${SDK}/node.esm.js`);
+// the public One Connect SDK from npm (withoneai/connect), installed in petri-connect/node_modules
+import { createOneConnect, fillPath } from "@withone/connect/server";
+import { createOneConnectHandlers } from "@withone/connect/node";
 
 for (const k of ["ONE_CLIENT_ID", "ONE_CLIENT_SECRET", "ONE_REDIRECT_URI"]) if (!process.env[k]) throw new Error(`${k} is missing from petri-connect/.env`);
 

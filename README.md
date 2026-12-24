@@ -27,7 +27,7 @@ petri-connect/video/   Remotion: bundles and renders the file your Claude Code w
 | Claude Code, signed in | Reads sites, breaks videos down, writes scripts and storyboards, on your own Claude plan | `npm install -g @anthropic-ai/claude-code`, then run `claude` once to sign in |
 | whisper.cpp and a model | Hears every word of a voice or your own take, on this Mac | `brew install whisper-cpp`, then put `ggml-large-v3-turbo-q5_0.bin` in `~/.cache/whisper/` |
 | A One account and its CLI | Your apps, connected once in One | withone.ai, then `npm install -g @withone/cli` |
-| One's Connect SDK | The sign-in routes and the client that calls One | Step 2 below |
+| One's Connect SDK | The sign-in routes and the client that calls One | `@withone/connect` from npm, installed in step 1 |
 
 If any of these is missing when you make a video, Petri says which one and shows the command to
 install it.
@@ -45,24 +45,18 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
    ```
    git clone https://github.com/krish221997/petri.git && cd petri
    (cd petri && npm install)
-   (cd petri-connect/video && npm install)
+   (cd petri-connect && npm install)          # One's Connect SDK, @withone/connect from npm
+   (cd petri-connect/video && npm install)    # Remotion
    ```
-2. **One's Connect SDK.** The server loads its build from a folder named `connect` next to this
-   repo:
-   ```
-   cd .. && git clone https://github.com/withoneai/connect.git && cd connect
-   npm install && npm run build && cd ../petri
-   ```
-   Keep it somewhere else and set `PETRI_CONNECT_SDK=/path/to/connect/dist` in `petri-connect/.env`.
-3. **Create your One Connect app.** It is defined in `petri/connect/one.connect.ts`. This opens
+2. **Create your One Connect app.** It is defined in `petri/connect/one.connect.ts`. This opens
    One's setup page; approve it there, and the CLI writes the app's id and secret into the file:
    ```
    cp petri-connect/.env.example petri-connect/.env
    cd petri/connect && one connect create --env ../../petri-connect/.env && cd ../..
    ```
-4. **Check `petri-connect/.env`** against the table below. It stays on your computer; never commit
+3. **Check `petri-connect/.env`** against the table below. It stays on your computer; never commit
    it.
-5. **Start it**
+4. **Start it**
    ```
    cd petri && npm start
    ```
@@ -78,7 +72,6 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
 | `ONE_PERMISSION_SET` | no | A saved set of apps and levels, if your app has more than one |
 | `FIRECRAWL_API_KEY` | no | Reads sites when you have no Firecrawl connection in One |
 | `PETRI_PORT` | no | Default 3000 (change the redirect to match) |
-| `PETRI_CONNECT_SDK` | no | Where the Connect SDK build is, if not next to this repo |
 | `PETRI_CODE_MODEL` | no | The Claude model that writes each video (default `opus`; must be Opus 5.5 or newer) |
 | `PETRI_CHROME` | no | Path to the Chrome Remotion renders with, when it isn't in /Applications |
 | `PETRI_SECRETS` | no | `file` keeps the sealing key in `petri-connect/data/seal.key` (0600) instead of the Keychain |

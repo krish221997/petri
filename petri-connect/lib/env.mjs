@@ -10,7 +10,5 @@ for (const line of (existsSync(ROOT + ".env") ? readFileSync(ROOT + ".env", "utf
 /** The app's pages (a Vite + React folder), served on this same port. */
 export const APP = process.env.PETRI_APP_DIR || new URL("../../petri/", import.meta.url).pathname;
 export const PORT = Number(process.env.PETRI_PORT || 3000);
-/** One Connect SDK build; defaults to a sibling checkout of withoneai/connect next to this repo. */
-export const SDK = process.env.PETRI_CONNECT_SDK || new URL("../../../connect/dist", import.meta.url).pathname;
 /** Petri's rules for "went viral": a reel this many times its creator's usual, inside this window. */
 export const RULES = { over: 5, windowDays: 90 };

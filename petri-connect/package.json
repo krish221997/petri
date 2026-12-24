@@ -1,0 +1,9 @@
+{
+  "name": "petri-connect",
+  "private": true,
+  "type": "module",
+  "description": "Petri's local server: sign-in with One, site read, search, finds, creators, make, results",
+  "dependencies": {
+    "@withone/connect": "1.1.0"
+  }
+}
