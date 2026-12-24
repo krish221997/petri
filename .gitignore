@@ -1,9 +1,8 @@
-# Petri: only the app (petri/) and its server (petri-connect/) are kept. Everything else here is scratch.
+# Petri: only the petri/ folder is kept. Everything else here is scratch.
 /*
 !/.gitignore
 !/README.md
 !/petri/
-!/petri-connect/
 
 # never: secrets, sessions, personal data, generated media
 .env
@@ -13,22 +12,21 @@
 *.pem
 cookie*.txt
 node_modules
-petri-connect/data/
-petri-connect/scans/
-petri-connect/video/out/
-petri-connect/video/work/
-petri-connect/video/.bundle/
-# the Remotion file each person's Claude Code wrote for each video (their own data)
-petri-connect/video/made/
-petri/public/shots/
-petri/public/v12/
-petri/jobs/
 *.log
 *.tmp
 .DS_Store
+# your own data: sign-in, searches, makes, media (stays on your Mac)
+petri/data/
+# the Remotion file each person's Claude Code wrote for each video (their own data), and render scratch
+petri/video/made/
+petri/video/out/
+petri/video/work/
+petri/video/.bundle/
+petri/video/fixtures/
+# creator frames and screenshots pulled from the web
+petri/app/public/shots/
+petri/app/public/v12/
+petri/app/public/ref/
 petri/.vite/
-petri/public/ref/
-petri-connect/tts.json
+petri/app/.vite/
 petri/.cache/
-# generated from your own data: paths on your Mac
-petri-connect/video/fixtures/

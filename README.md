@@ -8,11 +8,17 @@ Petri runs on your own apps through [One](https://withone.ai). You sign in with 
 each app may do. Petri never holds an API key for your apps, and everything runs on your computer:
 there is no hosted server, worker or edge function.
 
+Everything is in one folder, with one install and one start:
+
 ```
-petri/                 the app's pages: React + Vite (src/screens/v12 is the current design)
-petri/connect/         one.connect.ts: the One Connect app Petri asks for (apps and access levels)
-petri-connect/         the server: sign-in with One, site read, search, finds, creators, make, results
-petri-connect/video/   Remotion: bundles and renders the file your Claude Code writes for each video
+petri/
+  app/              the pages (React + Vite)
+  server/           sign-in with One, site read, search, finds, creators, make, results
+  video/            Remotion: bundles and renders the file your Claude Code writes for each video
+  one.connect.ts    the One Connect app Petri asks for (apps and access levels)
+  .env              your settings (from .env.example; never in git)
+  data/             your saved data (never in git)
+  package.json      npm install, npm start
 ```
 
 ## What you need
@@ -22,7 +28,7 @@ petri-connect/video/   Remotion: bundles and renders the file your Claude Code w
 | macOS | Sign-in tokens are sealed with a key kept in the Keychain | Elsewhere, set `PETRI_SECRETS=file` (untested) |
 | Node 20 or newer | Runs the server and the app | nodejs.org |
 | ffmpeg | Frames, thumbnails, cuts | `brew install ffmpeg` |
-| Remotion | Draws and renders your video, on this Mac | `cd petri-connect/video && npm install` (step 1 below) |
+| Remotion | Draws and renders your video, on this Mac | Installed with everything else in step 1 |
 | Google Chrome | Remotion records each frame in it | `brew install --cask google-chrome`, or set `PETRI_CHROME` to another Chrome |
 | Claude Code, signed in | Reads sites, breaks videos down, writes scripts and storyboards, on your own Claude plan | `npm install -g @anthropic-ai/claude-code`, then run `claude` once to sign in |
 | whisper.cpp and a model | Hears every word of a voice or your own take, on this Mac | `brew install whisper-cpp`, then put `ggml-large-v3-turbo-q5_0.bin` in `~/.cache/whisper/` |
@@ -43,26 +49,23 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
 
 1. **Get the code and its packages**
    ```
-   git clone https://github.com/krish221997/petri.git && cd petri
-   (cd petri && npm install)
-   (cd petri-connect && npm install)          # One's Connect SDK, @withone/connect from npm
-   (cd petri-connect/video && npm install)    # Remotion
+   git clone https://github.com/krish221997/petri.git && cd petri/petri
+   npm install          # the app, the server, Remotion and One's Connect SDK
    ```
-2. **Create your One Connect app.** It is defined in `petri/connect/one.connect.ts`. This opens
-   One's setup page; approve it there, and the CLI writes the app's id and secret into the file:
+2. **Create your One Connect app.** It is defined in `one.connect.ts`. This opens One's setup page;
+   approve it there, and the CLI writes the app's id and secret into `.env`:
    ```
-   cp petri-connect/.env.example petri-connect/.env
-   cd petri/connect && one connect create --env ../../petri-connect/.env && cd ../..
+   cp .env.example .env
+   one connect create --env .env
    ```
-3. **Check `petri-connect/.env`** against the table below. It stays on your computer; never commit
-   it.
+3. **Check `.env`** against the table below. It stays on your computer; never commit it.
 4. **Start it**
    ```
-   cd petri && npm start
+   npm start
    ```
    Open http://localhost:3000, press Connect with One, and pick your apps and their levels.
 
-## Settings (`petri-connect/.env`)
+## Settings (`petri/.env`)
 
 | Name | Needed | What it is |
 |---|---|---|
@@ -74,7 +77,7 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
 | `PETRI_PORT` | no | Default 3000 (change the redirect to match) |
 | `PETRI_CODE_MODEL` | no | The Claude model that writes each video (default `opus`; must be Opus 5.5 or newer) |
 | `PETRI_CHROME` | no | Path to the Chrome Remotion renders with, when it isn't in /Applications |
-| `PETRI_SECRETS` | no | `file` keeps the sealing key in `petri-connect/data/seal.key` (0600) instead of the Keychain |
+| `PETRI_SECRETS` | no | `file` keeps the sealing key in `petri/data/seal.key` (0600) instead of the Keychain |
 
 `one connect create` may also write a connect key. Petri doesn't use it: it signs in with tokens
 (below).
@@ -137,13 +140,13 @@ complete Remotion file. Petri bundles it and draws a still of every frame; any e
 Claude Code to fix (up to 3 times), then Claude Code looks at its own stills once and polishes. Petri
 writes videos with Claude Opus 5.5 or newer and stops with a clear message if your Claude Code answers
 with a weaker model (set `PETRI_CODE_MODEL` to choose another). The file is kept in
-`petri-connect/video/made/` (not in git), and "ask for a change" edits the same file.
+`petri/video/made/` (not in git), and "ask for a change" edits the same file.
 
 A **breakout** is one video at 5x or more its creator's own average (the middle of their last 30
 posts), from a creator who averages 300+ views over 5+ posts, with 0.5%+ liked and at least one
 comment.
 
-Everything is saved as JSON under `petri-connect/data/` (not in git). Every search is kept.
+Everything is saved as JSON under `petri/data/` (not in git). Every search is kept.
 
 ## Safety
 
@@ -153,8 +156,7 @@ Everything is saved as JSON under `petri-connect/data/` (not in git). Every sear
 - Claude Code runs with no tools; it only reads what Petri sends it.
 - Never in git: `.env`, `data/` (sessions, sign-ins, reads, searches, makes, media), renders.
 
-## For design work
+## Design
 
-`npm run proto` in `petri/` serves the design prototype on http://127.0.0.1:5830/v12. The design
-language is One's brand book: Forest, Stone, Ink, Lavender, Mint; Roboto Serif, Instrument Sans,
-JetBrains Mono.
+The design language is One's brand book: Forest, Stone, Ink, Lavender, Mint; Roboto Serif,
+Instrument Sans, JetBrains Mono.
