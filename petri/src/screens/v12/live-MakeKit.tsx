@@ -12,7 +12,7 @@ export type JobStep = { id: string; label: string; status: string; detail?: stri
 export type Job = { id: string; status: "running" | "done" | "failed"; error: string | null; steps: JobStep[]; ms: number; progress?: any } | null;
 export type LMoment = { i: number; t: number; end: number; cut: boolean; kind: string; what: string; says: string; text: string; thumb: string };
 export type LBeat = { label: string; start: number; end: number; note?: string; moments: LMoment[] };
-export type LFrame = { i: number; start: number; end: number; beat: string; scene: string; says: string; needs: string | null; theirs: string | null; warn?: string | null; prompt?: string | null };
+export type LFrame = { i: number; start: number; end: number; beat: string; scene: string; what?: string | null; onScreen?: string | null; says: string; needs: string | null; theirs: string | null; warn?: string | null; prompt?: string | null };
 export type LOurBeat = { label: string; start: number; end: number; frames: LFrame[] };
 export type LLine = { k: number; beat: number; li: number; label: string; says: string; show: string; screen: string | null; ai: string; start: number | null; end: number | null };
 export type Theirs = { id: string; platform: string; handle?: string | null; name: string; title?: string | null; caption?: string | null; views?: number | null; likes?: number | null; comments?: number | null; shares?: number | null; saves?: number | null; posted?: string | null; secs?: number | null; poster?: string | null; url?: string | null; usual?: number | null; over?: number | null; pic?: string | null; host?: string | null; video?: string | null };
@@ -162,10 +162,12 @@ function buildModel(d: any, param: string, ready: boolean) {
   const run = (j: Job) => j?.status === "running";
   // out of date, cascading: a newer idea dates the script, a changed script dates the voice, and so on
   const s0 = m?.stale ?? {};
-  const stale = { script: !!s0.script, voice: !film && !!(m?.voice && (s0.voice || s0.script)), board: false, video: false };
+  // theirs has no voice: yours has none either (music and words on screen), so there is no voice to make
+  const noVoice = !film && !!m?.noVoice;
+  const stale = { script: !!s0.script, voice: !film && !noVoice && !!(m?.voice && (s0.voice || s0.script)), board: false, video: false };
   stale.board = !!(frames.length && boardFits && (s0.board || stale.voice));
   stale.video = !!(videos.length && (s0.video || stale.board));
-  const has = { theirs: !!bd, idea: !!m?.idea, script: lines.length > 0, voice: film ? !!take : !!m?.voice, storyboard: boardFits && frames.length > 0 && stills.length > 0, video: videos.length > 0 };
+  const has = { theirs: !!bd, idea: !!m?.idea, script: lines.length > 0, voice: film ? !!take : noVoice || !!m?.voice, storyboard: boardFits && frames.length > 0 && stills.length > 0, video: videos.length > 0 };
   const states = (at: StepKey): Record<StepKey, SState> => {
     const o = {} as Record<StepKey, SState>;
     for (const s of STEP_LIST) {
@@ -176,7 +178,7 @@ function buildModel(d: any, param: string, ready: boolean) {
     return o;
   };
   const title: string = m?.script?.title ?? theirs?.title?.split(/[.!?\n]/)[0]?.trim() ?? "A video like theirs";
-  return { param, apiId, ready, m, start, bd, theirs, host, moments, theirSecs, beats, frames, ourBeats, lines, scriptChars, words, ourSecs, stills, still, videos, jobs, stale, has, states, title, running: run, route, film, take };
+  return { param, apiId, ready, m, start, bd, theirs, host, moments, theirSecs, beats, frames, ourBeats, lines, scriptChars, words, ourSecs, stills, still, videos, jobs, stale, has, states, title, running: run, route, film, take, noVoice };
 }
 
 /** Load the make for this page (after the site view, so the first view load can't wipe it), poll a new video's breakdown, and build the model. */

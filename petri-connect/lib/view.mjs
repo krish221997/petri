@@ -11,7 +11,7 @@ import { getBrief } from "../pipelines/brief.mjs";
 import { plainError, savedSpace, shownSpace, spaceState } from "../pipelines/space.mjs";
 import { findsOf } from "../pipelines/finds.mjs";
 import { hookOf, linesOf, sigOf, voiceFits } from "../pipelines/make.mjs";
-import { routeOf } from "../pipelines/board.mjs";
+import { noSpeech, routeOf } from "../pipelines/board.mjs";
 
 const vid = (v) => ({ id: v.id, platform: v.platform, handle: v.handle, name: v.name, title: v.title, caption: (v.caption || "").slice(0, 400), views: v.views, likes: v.likes, comments: v.comments, shares: v.shares, saves: v.saves ?? v.collects ?? null, plays: v.plays ?? null, lr: v.lr, posted: v.posted, secs: v.secs, poster: v.poster, url: v.url, usual: v.usual, over: v.over, others: v.others, status: v.status, flag: v.flag, ai: v.ai, format: v.format, hook: v.hook, sells: v.sells, fit: v.fit, key: v.key, video: v.video ?? null });
 const cre = (c) => ({ key: c.key, platform: c.platform, handle: c.handle, name: c.name, pic: c.pic, followers: c.followers, country: c.country, profile: c.profile, url: c.url ?? null, bio: (c.bio || "").replace(/([A-Z0-9])[A-Z0-9._%+-]*@([A-Z0-9.-]+\.[A-Z]{2,})/gi, "$1•••@$2").slice(0, 200), hasEmail: !!c.email, emailFrom: c.emailFrom || null, usual: c.usual, n: c.n, hist: c.hist, best: c.best, over: c.over, status: c.status, flag: c.flag, lr: c.lr, views: c.views });
@@ -160,8 +160,8 @@ export function makeViewOf(uid, id) {
   return {
     make: {
       id, from: m.from, idea: m.idea ?? null, script: m.script ?? null, voice: m.voice ? { id: m.voice.id, name: m.voice.name, chars: m.voice.chars, file: m.voice.file, text: m.voice.text, src: media(m.voice.file), secs: m.voice.secs ?? null, at: m.voice.at ?? null, fits: sl.fits } : null, voices: (m.voices || []).map((v) => ({ id: v.id, name: v.name, chars: v.chars ?? null, at: v.at ?? null, src: media(v.file) })),
-      music: m.music ? { name: m.music.name, secs: m.music.secs } : null, route, routeChosen: !!m.make?.at, you: m.you ? { src: media(m.you.file), secs: m.you.secs ?? null, words: m.you.words ?? null, at: m.you.at ?? null } : null, boardRoute: board.route ?? null,
-      board: { secs: board.secs, theirs: board.theirs, look: board.look, cast: board.cast, captions: board.captions, direction: board.direction, sig: board.sig ?? null, at: board.at ?? null, w: board.w ?? null, h: board.h ?? null, frames: (board.frames || []).map((f) => ({ i: f.i, start: f.start, end: f.end, beat: f.beat, scene: f.scene, says: f.says, needs: f.needs, theirs: f.theirs, warn: f.warn, prompt: f.needs === "ai" ? String(f.props?.prompt ?? "") || null : null })) },
+      music: m.music ? { name: m.music.name, secs: m.music.secs } : null, noVoice: noSpeech(bd), route, routeChosen: !!m.make?.at, you: m.you ? { src: media(m.you.file), secs: m.you.secs ?? null, words: m.you.words ?? null, at: m.you.at ?? null } : null, boardRoute: board.route ?? null,
+      board: { secs: board.secs, theirs: board.theirs, look: board.look, cast: board.cast, captions: board.captions, direction: board.direction, sig: board.sig ?? null, at: board.at ?? null, w: board.w ?? null, h: board.h ?? null, frames: (board.frames || []).map((f) => ({ i: f.i, start: f.start, end: f.end, beat: f.beat, scene: f.scene, what: f.what ?? null, onScreen: f.onScreen ?? null, says: f.says, needs: f.needs, theirs: f.theirs, warn: f.warn, prompt: f.needs === "ai" ? String(f.props?.prompt ?? "") || null : null })), engine: board.engine ?? null, model: board.model ?? null },
       stills: board.stills ?? [], stillBase: board.sig ? `/api/make/board/${encodeURIComponent(id)}/${board.sig}/` : null,
       videos: (m.videos ?? []).map((v) => ({ ...v, src: `/api/media/${v.file}` })), changes: (m.changes || []).map((c) => ({ ask: c.ask, reply: c.reply, at: c.at, sig: c.sig ?? null, changed: c.changed ?? null })), updatedAt: m.updatedAt ?? null,
       jobs: { breakdown: job(`bd:${uid}:${id}`), board: job(`board:${uid}:${id}`), render: job(`render:${uid}:${id}`), change: job(`change:${uid}:${id}`) },
@@ -174,7 +174,8 @@ export function makeViewOf(uid, id) {
         script: !!(m.script && ideaAt && m.script.at && ideaAt > m.script.at),
         voice: !!(m.voice && sl.lines.length && !sl.fits),
         // drawn for another route, or timed to another voice or recording than the one this route uses now
-        board: !!(board.frames?.length && ((board.route && board.route !== route) || (spine && board.audio?.voice?.file && board.audio.voice.file !== spine))),
+        // or drawn the old way (fixed scenes), before Claude Code wrote the video itself
+        board: !!(board.frames?.length && (board.engine !== "code" || (board.route && board.route !== route) || (spine && board.audio?.voice?.file && board.audio.voice.file !== spine))),
         video: !!(last && board.sig && last.sig !== board.sig),
       },
     },

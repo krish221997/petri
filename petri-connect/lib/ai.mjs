@@ -48,6 +48,35 @@ function run(system, user, model) {
   });
 }
 
+/** The model Petri writes videos with, and the oldest it accepts: Opus 5.5 (or Fable) on the person's Claude Code. */
+export const CODE_MODEL = process.env.PETRI_CODE_MODEL || "opus";
+const strong = (id) => { const m = String(id).match(/claude-(opus|fable)-(\d+)-(\d+)/); return !!m && (m[1] === "fable" || +m[2] > 5 || (+m[2] === 5 && +m[3] >= 5)); };
+/** A long answer (a plan and a whole Remotion file) from the strongest model, with the model that
+ *  actually answered. Refuses to go on with a weaker one: the video would look worse, silently. */
+export const askCode = (system, user, images = []) => slot(() => new Promise((resolve, reject) => {
+  const b = claudeBin();
+  if (!b) return reject(new Error("Claude Code is not installed on this computer."));
+  const child = spawn(b, ["-p", "--model", CODE_MODEL, "--tools", "", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--system-prompt", system], { cwd: os.tmpdir(), stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "petri" } });
+  let out = "", err = "";
+  const t = setTimeout(() => child.kill("SIGKILL"), 900_000);
+  child.stdout.on("data", (d) => (out += d));
+  child.stderr.on("data", (d) => (err += d));
+  child.on("error", (e) => { clearTimeout(t); reject(e); });
+  child.on("close", () => {
+    clearTimeout(t);
+    const env = out.trim().split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e?.type === "result").pop();
+    if (!env) return reject(new Error(`Claude Code: ${err.trim().slice(0, 240) || "stopped without an answer"}`));
+    if (env.is_error || !env.result) return reject(new Error(`Claude Code: ${String(env.result || err).slice(0, 240)}`));
+    const models = Object.keys(env.modelUsage ?? {});
+    const main = models.find(strong) ?? models[0] ?? "an unknown model";
+    if (models.length && !models.some(strong)) return reject(Object.assign(new Error(`Your Claude Code answered with ${main}. Petri writes videos with Claude Opus 5.5 or newer: run claude, pick it with /model, then try again.`), { status: 400 }));
+    resolve({ text: env.result, model: main });
+  });
+  // pictures go in as base64 blocks, never as files it could open
+  const content = [...images.map((data) => ({ type: "image", source: { type: "base64", media_type: data.startsWith("iVBOR") ? "image/png" : "image/jpeg", data } })), { type: "text", text: user }];
+  child.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
+}));
+
 export function extractJson(text) {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const body = fenced ? fenced[1] : text;

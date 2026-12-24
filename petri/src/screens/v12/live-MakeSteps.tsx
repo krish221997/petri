@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowCounterClockwise, Check, Copy, DownloadSimple, FilmReel, FilmSlate, FolderOpen, MagicWand, Minus, MusicNotes, PencilSimple, Plus, Sparkle, UserFocus, VideoCamera, Waveform, X } from "@phosphor-icons/react";
+import { ArrowRight, ArrowCounterClockwise, Check, Copy, DownloadSimple, FilmSlate, FolderOpen, MagicWand, Minus, MusicNotes, PencilSimple, Plus, Sparkle, UserFocus, VideoCamera, Waveform, X } from "@phosphor-icons/react";
 import { Btn, D, Label, PLATFORM_NAME, Stage, k, to, useD } from "./kit";
 import { loadView } from "./live";
 import { C, tm } from "./Make";
@@ -138,9 +138,9 @@ function IdeaReads({ M }: { M: MakeM }) {
   );
 }
 // The steps the server's jobs run (pipelines/board.mjs startBoard / startRender), in the same words.
-const BOARD_STEPS = ["Time every word of the voice", "Pick the look and the cast", "Plan every frame against theirs", "Draw a still of every frame"];
+const BOARD_STEPS = ["Time every word of the voice", "Your Claude Code writes the plan and the Remotion code", "Check the code and draw every frame", "Claude Code looks at its frames and polishes"];
 const RENDER_STEPS = ["Gather the voice, music, screens and fonts", "Draw every frame", "Save the video"];
-const FILM_BOARD_STEPS = ["Hear every word of your take", "Pick the look for the text on screen", "Plan every frame against theirs", "Draw a still of every frame"];
+const FILM_BOARD_STEPS = ["Hear every word of your take", "Your Claude Code writes everything around your take", "Check the code and draw every frame", "Claude Code looks at its frames and polishes"];
 
 const busyLabel = (b: string | null, key: string, idle: string, doing: string) => (b === key ? doing : idle);
 
@@ -149,11 +149,10 @@ const refresh = async (M: MakeM) => { await M.reload(); await loadView().catch((
 
 // ---------------------------------------------------------------- 1 · their video
 const WAYS = [
-  { route: "graphics", icon: MagicWand, t: "Drawn", d: "Characters, numbers and cards", cost: "ElevenLabs" },
-  { route: "film", icon: VideoCamera, t: "You on camera", d: "Teleprompter, your own voice" },
-  { route: "avatar", icon: UserFocus, t: "AI presenter", d: "A made-up face reads it", cost: "fal · per beat", ai: true },
-  { route: "scenes", icon: FilmReel, t: "AI scenes", d: "Every shot remade like theirs, a still approved first", cost: "fal · per shot" },
-  { route: "story", icon: FilmSlate, t: "Drawn + AI shots", d: "A few moving shots, each still approved first", cost: "fal · per shot" },
+  { route: "graphics", icon: MagicWand, t: "Claude Code + Remotion", d: "Your Claude Code writes the whole video in code, drawn like theirs", cost: "Your Claude plan" },
+  { route: "film", icon: VideoCamera, t: "You on camera", d: "You film the human part; Claude Code builds everything around it" },
+  // only when theirs needs a person, and never the default
+  { route: "avatar", icon: UserFocus, t: "AI presenter", d: "A made-up face instead of you. Not recommended: real people do better", cost: "fal · per beat", ai: true },
 ] as const;
 const KIND_NAME: Record<string, string> = { "person talking": "a person talking to camera", "drawn character": "drawn characters", number: "number cards", chart: "charts", "text card": "text cards", person: "a person on camera", screen: "app screens", footage: "filmed footage", "AI footage": "AI footage", "app screen": "app screens", "screen recording": "screen recordings", other: "other pictures" };
 const kindName = (x: string) => KIND_NAME[x] ?? (x.endsWith("s") ? x : `${x}s`);
@@ -165,8 +164,8 @@ function measuredPick(bd: any): { route: string; why: string } | null {
   const share = (names: string[]) => kinds.filter((k) => names.includes(k.kind)).reduce((a, k) => a + (+k.share || 0), 0);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const person = share(["person talking"]);
-  if (person >= 0.4) return { route: "film", why: `A real person talks to camera ${pct(person)} of the time, so you film yourself reading your script, and the text on screen goes over your take.` };
-  return null;
+  if (person >= 0.1) return { route: "film", why: `A real person talks to camera in theirs (${pct(person)} of the time), so you film that part yourself. Your Claude Code builds everything around your take in Remotion.` };
+  return { route: "graphics", why: `Nobody needs to be on camera in theirs, so your Claude Code writes the whole video in Remotion, drawn like theirs. AI shots only where code can't draw something, each approved first.${bd?.noVoice ? " Theirs has no voice, so yours has none: music and words on screen." : ""}` };
 }
 /** Twelve moments spread across their video (a chapter's first picture is already in the chapters row). */
 const sample = (ms: LMoment[], n = 12) => (ms.length <= n ? ms : Array.from({ length: n }, (_, i) => ms[Math.min(ms.length - 1, Math.round(((i + 0.5) * ms.length) / n))]));
@@ -215,8 +214,8 @@ export function TheirsStep(p: StepProps) {
   const kinds = Object.entries(M.moments.reduce<Record<string, number>>((a, x) => { a[x.kind] = (a[x.kind] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
   const recurs = ((bd.grammar?.recurring ?? []) as { name: string; share: number }[]).slice(0, 4);
   const route = M.route;
-  const measured = measuredPick(bd);
-  const pick = measured?.route ?? bd.grammar?.route ?? "graphics";
+  const measured = measuredPick({ ...bd, noVoice: M.noVoice });
+  const pick = measured?.route ?? (bd.grammar?.needsPerson ? "film" : "graphics");
   const why = measured?.why || (pick === bd.grammar?.route ? bd.grammar?.why ?? "" : "");
   const toggle = (i: number) => setSel((s) => (s === i ? null : i));
   const two = bw >= 520;
@@ -280,15 +279,15 @@ export function TheirsStep(p: StepProps) {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginBottom: 10 }}><Label>How to make yours</Label><span className="t-tiny faint">Petri's pick: {WAYS.find((w) => w.route === pick)?.t.toLowerCase() ?? pick}, like theirs</span></div>
         {why && <div style={{ fontSize: 14, lineHeight: "21px", color: C.muted, marginBottom: 12, maxWidth: 720 }}>{why}</div>}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${bw < 460 ? 2 : 4}, minmax(0, 1fr))`, gap: 8 }}>
-          {WAYS.map((w) => {
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${bw < 460 ? 2 : 3}, minmax(0, 1fr))`, gap: 8, maxWidth: 720 }}>
+          {WAYS.filter((w) => w.route !== "avatar" || pick === "film" || route === "avatar").map((w) => {
             const on = route === w.route;
             return (
               <button key={w.route} type="button" aria-pressed={on} disabled={!!A.busy} onClick={() => !on && A.run("how", () => MK.how(M.apiId, w.route), () => refresh(M))} className="card flex flex-col v12-hover" style={{ padding: 12, borderRadius: 14, border: on ? `1.5px solid ${C.forest}` : undefined, background: on ? "#F3F7F4" : "#fff", textAlign: "left", minHeight: 120 }}>
                 <div className="flex w-full items-center justify-between">
                   <w.icon size={18} color={on ? C.forest : C.ink} />
                   {on && <span style={{ width: 18, height: 18, borderRadius: 99, background: C.forest, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Check size={10} weight="bold" color="#fff" /></span>}
-                  {!on && "ai" in w && w.ai && <span style={{ fontSize: 10.5, fontWeight: 500, color: C.clay, border: "1px solid #E2CDB8", background: C.clayBg, borderRadius: 99, padding: "0 6px", lineHeight: "16px" }}>Made with AI</span>}
+                  {"ai" in w && w.ai && <span style={{ fontSize: 10.5, fontWeight: 500, color: C.clay, border: "1px solid #E2CDB8", background: C.clayBg, borderRadius: 99, padding: "0 6px", lineHeight: "16px" }}>Not recommended</span>}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 600, lineHeight: "18px", marginTop: 10 }}>{w.t}</div>
                 <div style={{ fontSize: 12, lineHeight: "16px", color: C.muted, marginTop: 4 }}>{w.d}</div>
@@ -766,7 +765,20 @@ function RecordStep(p: StepProps) {
 }
 /** Step 4 is the made voice, or, when you film it yourself, your own take. */
 export function VoiceStep(p: StepProps) {
-  return p.M.film ? <RecordStep {...p} /> : <MadeVoiceStep {...p} />;
+  return p.M.film ? <RecordStep {...p} /> : p.M.noVoice ? <NoVoiceStep {...p} /> : <MadeVoiceStep {...p} />;
+}
+/** Theirs has no voice, so yours has none: copy the format. The script's lines go on screen instead. */
+function NoVoiceStep(p: StepProps) {
+  const shell = useShell(p, "voice");
+  return shell({
+    center: (
+      <Empty art="stream" line="Theirs has no voice, so yours has none. Music and your words on screen, like theirs.">
+        <div style={{ fontSize: 14, lineHeight: "21px", color: C.muted, maxWidth: 460 }}>Your Claude Code puts each line of your script on screen, held long enough to read.</div>
+        {!p.phone && <Next M={p.M} to="storyboard">Draw the storyboard</Next>}
+      </Empty>
+    ),
+    primary: p.phone ? <Next M={p.M} to="storyboard">Draw the storyboard</Next> : undefined,
+  });
 }
 function MadeVoiceStep(p: StepProps) {
   const { M } = p;
@@ -1003,7 +1015,8 @@ function FrameDetail({ M, sel, A }: { M: MakeM; sel: number; A: ReturnType<typeo
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 14, lineHeight: "20px", marginTop: 12 }}>“{f.says}”</div>
+      {f.what && <div style={{ fontSize: 14, lineHeight: "20px", marginTop: 12 }}>{f.what}</div>}
+      {f.onScreen ? <div className="t-small" style={{ marginTop: 4 }}>On screen: “{f.onScreen}”</div> : !f.what && <div style={{ fontSize: 14, lineHeight: "20px", marginTop: 12 }}>“{f.says}”</div>}
       {(f.theirs || mo?.what) && <div className="t-small muted clamp2" style={{ marginTop: 4 }}>Theirs: {f.theirs ?? mo?.what}</div>}
       {f.warn && <div className="t-small" style={{ marginTop: 6, color: C.clay }}>{f.warn}</div>}
       {needsAI && <AIShot M={M} f={f} prices={prices} A={A} />}
@@ -1055,13 +1068,13 @@ export function BoardStep(p: StepProps) {
       center: running || job?.status === "failed" ? (
         <Stage night style={{ padding: 28, minHeight: 340 }}>
           <div style={{ position: "relative", maxWidth: 460 }}>
-            <div className="serif" style={{ fontSize: 30, lineHeight: "37px" }}>{job?.status === "failed" ? "The storyboard stopped." : "Planning every frame against theirs."}</div>
+            <div className="serif" style={{ fontSize: 30, lineHeight: "37px" }}>{job?.status === "failed" ? "The storyboard stopped." : "Your Claude Code is writing your video."}</div>
             <div style={{ marginTop: 22 }}><JobSteps job={job} dark /></div>
             {job?.status === "failed" && <ErrLine dark style={{ marginTop: 16 }} action={<Btn size="sm" dark kind="secondary" onClick={draw}>Try again</Btn>}>{job.error}</ErrLine>}
           </div>
         </Stage>
       ) : M.film && M.has.voice ? (
-        <Before phone={p.phone} line="Petri hears every word of your take and plans the text on screen, the captions and any cutaways against theirs." steps={FILM_BOARD_STEPS}
+        <Before phone={p.phone} line="Your Claude Code writes everything around your take in Remotion: the words on screen, captions and cutaways, like theirs." steps={FILM_BOARD_STEPS}
           action={<Btn arrow onClick={draw}>{busyLabel(A.busy, "board", "Plan the storyboard", "Starting")}</Btn>} note="On this Mac, with Claude Code and Remotion"
           preview={<><PreviewHead label="Your take" meta={M.take?.secs ? tm(M.take.secs) : undefined} /><TakeVideo M={M} w={180} /></>}>
           <ErrLine>{A.err}</ErrLine>
@@ -1070,9 +1083,9 @@ export function BoardStep(p: StepProps) {
         <Before phone={p.phone} line="The storyboard is cut on your own take. Record yourself first." action={<Next M={M} to="voice">Record yourself</Next>}
           preview={<><PreviewHead label={M.lines.length ? "Your lines" : "Their beats"} /><BeatRows M={M} /></>} />
       ) : M.has.voice ? (
-        <Before phone={p.phone} line={`Petri plans every frame against theirs, timed to ${voice}'s voice, and draws a still of each.`} steps={BOARD_STEPS}
+        <Before phone={p.phone} line={M.noVoice ? "Your Claude Code writes the whole video in Remotion, like theirs: music and your words on screen." : `Your Claude Code writes the whole video in Remotion, like theirs, timed to ${voice}'s voice.`} steps={M.noVoice ? BOARD_STEPS.slice(1) : BOARD_STEPS}
           action={<Btn arrow onClick={draw}>{busyLabel(A.busy, "board", "Draw the storyboard", "Starting")}</Btn>} note="On this Mac, with Claude Code and Remotion"
-          preview={<><PreviewHead label={`Your lines, timed to ${voice}'s voice`} meta={tm(M.ourSecs)} /><BeatRows M={M} timed /></>}>
+          preview={<><PreviewHead label={M.noVoice ? "Your lines, on screen" : `Your lines, timed to ${voice}'s voice`} meta={tm(M.ourSecs)} /><BeatRows M={M} timed={!M.noVoice} /></>}>
           <ErrLine>{A.err}</ErrLine>
         </Before>
       ) : (
@@ -1099,7 +1112,7 @@ export function BoardStep(p: StepProps) {
         <Stage style={{ padding: "20px 20px 22px" }}>
           {M.running(job) && <div style={{ marginBottom: 16, padding: 14, borderRadius: 14, background: "rgba(247,247,242,.06)", border: `1px solid ${C.sLine}` }}><JobSteps job={job} dark /></div>}
           <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginBottom: 14 }}>
-            <Label style={{ color: C.sMuted }}>{M.frames.length} frames{M.film ? ", cut on your take" : voice ? `, timed to ${voice}'s voice` : ""}</Label>
+            <Label style={{ color: C.sMuted }}>{M.frames.length} frames{M.film ? ", cut on your take" : M.noVoice ? ", no voice, like theirs" : voice ? `, timed to ${voice}'s voice` : ""}</Label>
             <span className="mono" style={{ fontSize: 11, color: C.sMuted }}>{fbeat >= 0 ? `${M.ourBeats[fbeat].label} · ` : ""}{tm(M.ourSecs)}</span>
           </div>
           <Density M={M} w={bw - 40} sel={i} />
@@ -1213,7 +1226,7 @@ export function VideoStep(p: StepProps) {
           </div>
         </Stage>
       ) : M.has.storyboard ? (
-        <Before phone={p.phone} line={`Remotion draws your ${M.frames.length} frames into one video, on this Mac.`} steps={RENDER_STEPS}
+        <Before phone={p.phone} line={`Remotion renders the video your Claude Code wrote, all ${M.frames.length} frames, on this Mac.`} steps={RENDER_STEPS}
           action={<Btn arrow onClick={render}>{busyLabel(A.busy, "render", "Make the video", "Starting")}</Btn>} note="On this Mac, with Remotion"
           preview={<><PreviewHead label="Your storyboard" meta={`${M.frames.length} frames · ${tm(M.ourSecs)}`} /><StillStrip M={M} /></>}>
           <ErrLine>{A.err}</ErrLine>

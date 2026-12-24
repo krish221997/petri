@@ -12,7 +12,7 @@ there is no hosted server, worker or edge function.
 petri/                 the app's pages: React + Vite (src/screens/v12 is the current design)
 petri/connect/         one.connect.ts: the One Connect app Petri asks for (apps and access levels)
 petri-connect/         the server: sign-in with One, site read, search, finds, creators, make, results
-petri-connect/video/   the Remotion project that draws and renders your video
+petri-connect/video/   Remotion: bundles and renders the file your Claude Code writes for each video
 ```
 
 ## What you need
@@ -79,6 +79,7 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
 | `FIRECRAWL_API_KEY` | no | Reads sites when you have no Firecrawl connection in One |
 | `PETRI_PORT` | no | Default 3000 (change the redirect to match) |
 | `PETRI_CONNECT_SDK` | no | Where the Connect SDK build is, if not next to this repo |
+| `PETRI_CODE_MODEL` | no | The Claude model that writes each video (default `opus`; must be Opus 5.5 or newer) |
 | `PETRI_CHROME` | no | Path to the Chrome Remotion renders with, when it isn't in /Applications |
 | `PETRI_SECRETS` | no | `file` keeps the sealing key in `petri-connect/data/seal.key` (0600) instead of the Keychain |
 
@@ -126,9 +127,24 @@ a breakout ─▶ their video, broken down ─▶ idea ─▶ script ─▶ voic
               (every moment measured)                                                        (Remotion)
 ```
 
-What fills their video decides how yours is made: a person talking means you film yourself (with a
-teleprompter), and everything else is drawn by Remotion. AI shots only where code can't draw it (a
-photoreal person, a real place) or when you pick them, each still approved before anything is paid for.
+**Copy the format, change the message.** What was measured in their video decides how yours is made:
+
+| In theirs | Yours |
+|---|---|
+| A real person talking (a tenth of the video or more) | You film that part (teleprompter, your own voice). Your Claude Code builds everything around your take in Remotion |
+| Nobody needed on camera | Your Claude Code writes the whole video as Remotion code, drawn like theirs |
+| Some person, some not | You film the person part; Claude Code and Remotion do the rest |
+| You'd rather not film a part that needs a person | An AI presenter (fal), clearly labelled not recommended |
+| Something code truly can't draw (a photoreal place, a product photo) | An AI shot (fal) for that one frame, its still approved before anything is paid for |
+| No voice, only music | No voice in yours either: music and your words on screen |
+
+There are no fixed scenes: Petri sends your Claude Code one prompt (their video measured moment by
+moment, your product, script, voice timing, your app's colours, fonts and screens) and it writes one
+complete Remotion file. Petri bundles it and draws a still of every frame; any error goes back to
+Claude Code to fix (up to 3 times), then Claude Code looks at its own stills once and polishes. Petri
+writes videos with Claude Opus 5.5 or newer and stops with a clear message if your Claude Code answers
+with a weaker model (set `PETRI_CODE_MODEL` to choose another). The file is kept in
+`petri-connect/video/made/` (not in git), and "ask for a change" edits the same file.
 
 A **breakout** is one video at 5x or more its creator's own average (the middle of their last 30
 posts), from a creator who averages 300+ views over 5+ posts, with 0.5%+ liked and at least one
