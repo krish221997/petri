@@ -5,7 +5,9 @@
   --softLavender: #CFCCF5; --espresso: #2E170F;
   --line: #E6E4DE; --lineStrong: #D6D3CA; --muted: #57564F; --faint: #7C7A72;
   --clay: #8A5A3B; --clayBg: #F6EEE6; --danger: #B42318; --dangerBg: #FDECEC;
-  --stageText: #F7F7F2; --stageMuted: #A8A69E; --stageLine: rgba(247, 247, 242, 0.14);
+  --stageText: #FFFFFF; --stageMuted: #E3FFF3; --stageLine: rgba(255, 255, 255, 0.22);
+  /* colours that change inside a stage: muted text, live/good marks, the filled button */
+  --sMuted: #A8A69E; --sGood: #9BE3BF; --btnBg: #447D5D; --btnFg: #FFFFFF;
   --float: 0 1px 2px rgba(11, 12, 10, 0.06), 0 24px 48px -16px rgba(11, 12, 10, 0.28);
   background: var(--stone); color: var(--ink);
   font-family: "Instrument Sans", system-ui, sans-serif; font-size: 15px; line-height: 22px;
@@ -29,8 +31,10 @@
 .v12.phone .t-head { font-size: 20px; line-height: 26px; }
 .v12 .muted { color: var(--muted); }
 .v12 .faint { color: var(--faint); }
-.v12 .stage { background: var(--ink); color: var(--stageText); border-radius: 24px; position: relative; overflow: hidden; }
-.v12 .stage.night { background: var(--night); }
+/* The stage is Forest, the brand's primary colour (book p15). Only White and Mint haze sit on it (book p16). */
+.v12 .stage { background: var(--forest); color: var(--stageText); border-radius: 24px; position: relative; overflow: hidden;
+  --sMuted: #E3FFF3; --sGood: #E3FFF3; --btnBg: #FFFFFF; --btnFg: #447D5D; }
+.v12 .stage.night { background: var(--forest); }
 .v12 .stage .muted { color: var(--stageMuted); }
 .v12 .card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
 .v12 .float { box-shadow: var(--float); }
@@ -58,18 +62,14 @@
 @media (max-width: 1199px) { .v12-working-row { flex-wrap: wrap; } .v12-working-row > .v12-why { width: 100% !important; } }
 /* Landing: three columns from 1280, two (no side card) from 900, phone layout below */
 .v12-land-main { grid-template-columns: minmax(0,1fr) auto 300px; column-gap: 64px; }
-.v12-land-steps { grid-template-columns: repeat(4, minmax(0,1fr)); }
-.v12-land-examples { grid-template-columns: repeat(4, minmax(0,1fr)); }
 .v12-link:hover { color: #0B0C0A !important; }
 @media (max-width: 1279px) {
   .v12-land-main { grid-template-columns: minmax(0,1fr) auto; column-gap: 88px; }
   .v12-land-card { display: none; }
-  .v12-land-steps, .v12-land-examples { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 @media (max-width: 1099px) {
   .v12-land-nav { display: none !important; }
   .v12-land-main h1 { font-size: 56px !important; line-height: 58px !important; }
 }
-@media (max-width: 899px) { .v12-land-steps, .v12-land-examples { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 1279px) { .v12-land-arrows { right: auto !important; left: -60px; } }
 .v12 input::placeholder, .v12 textarea::placeholder { color: #A8A69E; opacity: 1; }

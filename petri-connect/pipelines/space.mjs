@@ -34,8 +34,8 @@ export const LIMITS = { minVideos: 50, minCreators: 5, maxVideos: 3000, maxCreat
 export const APIFY_MIN_RUN = 0.5;
 const WEIGHT = { videos: { youtube: 4, instagram: 3, tiktok: 3, x: 2 }, creators: { youtube: 6, instagram: 4, tiktok: 4, x: 1 } };
 const POSTS = 30;
-/** What counts as a find. Each reads numbers the search already has, so none costs extra (finds.mjs). */
-export const FINDS = ["breakout", "steady", "rising", "mostViewed"];
+/** What Petri finds and shows: breakouts only (finds.mjs). */
+export const FINDS = ["breakout"];
 /** Creator sizes by followers: at least, and under (null: no top). */
 export const SIZES = { small: [0, 10_000], growing: [10_000, 100_000], established: [100_000, 1_000_000], big: [1_000_000, null] };
 export const DEPTHS = { quick: { videos: 300, creators: 40 }, standard: { videos: 1000, creators: 140 }, deep: { videos: 2000, creators: 280 } };
@@ -73,13 +73,11 @@ export function cleanPlan(p = {}) {
   if (!languages.length) languages.push("en");
   let sizes = Array.isArray(p.sizes) ? Object.keys(SIZES).filter((s) => p.sizes.includes(s)) : Array.isArray(p.followers) ? sizesIn(p.followers) : ["small", "growing"];
   if (!sizes.length) sizes = Object.keys(SIZES);
-  const finds = Array.isArray(p.finds) ? FINDS.filter((f) => p.finds.includes(f)) : ["breakout", "steady", "rising"];
   return {
     apps, markets: uniq((Array.isArray(p.markets) ? p.markets : []).map((m) => String(m).toUpperCase()).filter((m) => /^[A-Z]{2}$/.test(m))).slice(0, 60),
     languages, language: languages[0],
     windowDays: [30, 90, 180].includes(+p.windowDays) ? +p.windowDays : 90,
     videos: n(p.videos, LIMITS.minVideos, LIMITS.maxVideos, 1000), creators: n(p.creators, LIMITS.minCreators, LIMITS.maxCreators, 140),
-    finds: finds.length ? finds : ["breakout"],
     sizes, followers: rangeOf(sizes),
     capUsd: Math.max(1, Math.min(500, +p.capUsd || 15)),
   };
@@ -220,6 +218,43 @@ function flagOf(v) {
   return null;
 }
 
+// ---- who gets measured -------------------------------------------------------------------------
+/**
+ * Which creators to measure (their last 30 posts each, which is what a search pays for), from the
+ * on-topic videos found. One candidate per creator: { key, views: their best on-topic video,
+ * followers: known before measuring, or null }.
+ *
+ * When the follower count is known (TikTok's search answer carries it, YouTube's is one free read on
+ * the person's grant, X's search answer carries it), creators are ranked by views ÷ followers, highest
+ * first, and a creator whose best video has fewer views than they have followers is skipped. When it
+ * is not known (Instagram's hashtag results), they keep the raw-views order, after the known ones.
+ * On the 50 creators measured so far, all 11 breakouts had views at least 2.5× their followers; of the
+ * other 38 with a follower count, 10 had fewer views than followers.
+ *
+ * Ranking by views ÷ followers lifts tiny accounts (729 views on 55 followers is 13×), so a known
+ * creator whose best video is under `least` views is skipped too: RULE.over × RULE.usual (5 × 300 =
+ * 1,500) is the fewest views a breakout can have, since it needs an average of 300 and 5× that.
+ *
+ * Returns { measure: up to `cap` candidates in order, skipped: the known ones left out }.
+ */
+export function pickToMeasure(candidates, cap, { least = RULE.over * RULE.usual } = {}) {
+  const known = [], unknown = [], skipped = [];
+  const views = (c) => (Number.isFinite(+c.views) && c.views !== null ? +c.views : 0);
+  for (const c of candidates) {
+    const f = c.followers == null || !Number.isFinite(+c.followers) ? null : +c.followers;
+    // under 1,500 views nothing can be a breakout (5× an average of at least 300): skipped on every app
+    // whose search says the views; an unknown count is never skipped
+    const said = c.views != null && Number.isFinite(+c.views);
+    if (f === null) (said && +c.views < least ? skipped : unknown).push(c);
+    else if (views(c) < f || views(c) < least) skipped.push(c);
+    else known.push(c);
+  }
+  const ratio = (c) => views(c) / Math.max(1, +c.followers);
+  known.sort((a, b) => ratio(b) - ratio(a) || views(b) - views(a));
+  unknown.sort((a, b) => views(b) - views(a));
+  return { measure: [...known, ...unknown].slice(0, Math.max(0, cap | 0)), skipped };
+}
+
 // ---- search for more: what each way adds, as passes per app --------------------------------------------
 /**
  * The passes one or more ways to search for more would run on a saved space. A pass is one app,
@@ -333,7 +368,7 @@ async function build(uid, host, planIn, job, more = null) {
 
   const P = job.progress = {
     plan, quote: q, phase: "finding", spent: 0, startedAt: Date.now(), more: more ? { add: more.add } : null, apifyLeft,
-    counts: { found: 0, onTopic: 0, dropped: 0, measured: 0, toMeasure: 0, breakouts: 0, checks: 0 },
+    counts: { found: 0, onTopic: 0, dropped: 0, measured: 0, toMeasure: 0, breakouts: 0 },
     lanes: Object.fromEntries(Object.keys(PLATFORMS).map((a) => {
       const mine = passes.filter((p) => p.app === a);
       const connected = have.has(PLATFORMS[a].app);
@@ -405,14 +440,23 @@ async function build(uid, host, planIn, job, more = null) {
     const byViews = (a, b) => (b.views ?? 0) - (a.views ?? 0);
     lane.recent = [...(lane.recent ?? []), ...[...kept].sort(byViews).slice(0, 12).map((v) => tile(v, true)), ...[...out].sort(byViews).slice(0, 6).map((v) => tile(v, false))].slice(-24);
 
-    // 3. measure: the creators behind the best on-topic videos not measured before, their last 30 posts each
+    // 3. measure: the creators not measured before most likely to have broken out (pickToMeasure), their last 30 posts each
     const best = new Map();
     for (const v of kept) {
       if (measured.has(`${id}:${v.handle}`)) continue;
       const key = id === "youtube" ? v.channelId : id === "x" ? v.userId : v.handle;
-      best.set(key, Math.max(best.get(key) ?? 0, v.views ?? 0));
+      const c = best.get(key) ?? { key, views: null, followers: v.followers ?? people[`${id}:${v.handle}`]?.followers ?? null };
+      if (v.views != null) c.views = Math.max(c.views ?? 0, v.views); // an unknown count stays unknown, never 0
+      best.set(key, c);
     }
-    const owners = [...best].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, pass.creators);
+    // YouTube's search answer has no subscriber count: read it for these channels (free on their grant).
+    // If YouTube won't say, they keep the raw-views order; this never stops the search.
+    if (id === "youtube" && best.size && A.followers) {
+      try { const subs = await A.followers(uid, [...best.keys()]); for (const c of best.values()) c.followers = subs.get(c.key) ?? null; } catch { /* raw views */ }
+    }
+    const pick = pickToMeasure([...best.values()], pass.creators);
+    const owners = pick.measure.map((c) => c.key);
+    if (pick.skipped.length) log(`${A.label}: skipped ${pick.skipped.length} creator${pick.skipped.length === 1 ? "" : "s"} whose video is unlikely to be a breakout`);
     lane.toMeasure = lane.measured + owners.length;
     P.counts.toMeasure += owners.length;
     if (!owners.length || stopped()) { lane.detail = `${lane.onTopic} on topic, nobody new to measure`; return; }
@@ -502,9 +546,10 @@ async function build(uid, host, planIn, job, more = null) {
   const breakouts = scored.filter((v) => v.status === "breakout").sort((a, b) => b.over - a.over);
   const checks = scored.filter((v) => v.status === "check").sort((a, b) => b.over - a.over);
   P.counts.breakouts = breakouts.length;
-  P.counts.checks = checks.length;
   P.first = breakouts.slice(0, 5).map((v) => ({ id: v.id, code: v.code, platform: v.platform, name: v.name, views: v.views, over: v.over, usual: v.usual, poster: v.poster }));
-  log(`${breakouts.length} ${more ? "new " : ""}breakout${breakouts.length === 1 ? "" : "s"} and ${checks.length} that looked viral but failed a check, from ${more ? `${scored.length} creators` : `${Object.keys(creators).length} creators`}`);
+  // checks stay inside the rule: the log, like every screen, names breakouts only
+  const from = more ? scored.length : Object.keys(creators).length;
+  log(breakouts.length ? `${breakouts.length} ${more ? "new " : ""}breakout${breakouts.length === 1 ? "" : "s"} from ${from} creator${from === 1 ? "" : "s"}` : `Nothing ${more ? "new " : ""}broke out among ${from} creator${from === 1 ? "" : "s"}`);
 
   // 5. labels: the app's own "made with AI" label, then 3 frames of each breakout through their Claude Code
   P.phase = "looking";
@@ -557,7 +602,7 @@ async function build(uid, host, planIn, job, more = null) {
     igTags: uniq([...(more ? base.igTags ?? [] : []), ...passes.flatMap((p) => (p.app === "instagram" ? p.terms.hashtags : []))]),
     spent, rule: RULE, stopped: !!job.stop || P.spent >= plan.capUsd,
     apps,
-    counts: { found: add("found"), onTopic: add("onTopic"), dropped: add("dropped"), measured: add("measured"), toMeasure: add("toMeasure"), breakouts: videos.filter((v) => v.status === "breakout").length, checks: videos.filter((v) => v.status === "check").length, creators: Object.keys(creators).length },
+    counts: { found: add("found"), onTopic: add("onTopic"), dropped: add("dropped"), measured: add("measured"), toMeasure: add("toMeasure"), breakouts: videos.filter((v) => v.status === "breakout").length, creators: Object.keys(creators).length },
     medians: more ? base.medians : { views: Math.round(median(all.map((v) => v.views)) ?? 0), lr: median(lrs) },
     videos, creators, formats,
     dropped: [...dropped, ...(more ? base.dropped ?? [] : [])].slice(0, 40),
@@ -592,11 +637,19 @@ export function stopSpace(uid, host) {
   if (job?.status === "running") job.stop = true;
   return !!job;
 }
-import { findsOf } from "./finds.mjs"; // breakouts, steady, rising, most viewed, check: from the saved numbers
+import { findsOf } from "./finds.mjs"; // breakouts, from the saved numbers
+/** A saved space as screens get it: breakouts are its only finds. Searches saved before 24 Dec also
+ *  carried plan.finds and a count of checks; neither is sent. */
+export function shownSpace(saved) {
+  if (!saved) return saved;
+  const { finds: _kinds, ...plan } = saved.plan ?? {};
+  const { checks: _checks, ...counts } = saved.counts ?? {};
+  return { ...saved, plan, counts, finds: findsOf(saved) };
+}
 export function spaceState(uid, host) {
   const job = jobFor(`space:${uid}:${host}`);
   const saved = savedSpace(uid, host);
-  const data = saved && { ...saved, finds: findsOf(saved) };
+  const data = saved && shownSpace(saved);
   if (job?.status === "running") return { status: "running", job: view(job), data };
   if (data) return { status: "ready", job: job ? view(job) : null, data };
   if (job?.status === "failed") return { status: "failed", job: view(job), data: null };

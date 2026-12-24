@@ -509,7 +509,9 @@ export async function addRef(uid, host, id, { kind, vid, url, file, name }) {
     const media = /\.(mp4|mov|webm)(\?|$)/i.test(u) ? { video: u } : /\.(png|jpe?g|webp)(\?|$)/i.test(u) ? { images: [u] } : {};
     ref = { id: `l-${Date.now()}`, kind, name: name || new URL(u).hostname.replace(/^www\./, ""), url: u, ...media };
   } else if (kind === "file") {
-    if (!file || !existsSync(`${refDir(uid)}/${file}`)) throw err("Upload the file first.");
+    file = String(file ?? "");
+    if (!/^[\w.-]+$/.test(file) || file.startsWith(".")) throw err("Upload the file first.");
+    if (!existsSync(`${refDir(uid)}/${file}`)) throw err("Upload the file first.");
     const p = `${refDir(uid)}/${file}`;
     ref = { id: `f-${Date.now()}`, kind, name: name || "Your file", file, ...(/\.(png|jpe?g|webp)$/i.test(file) ? { images: [p] } : { video: p }) };
   } else throw err("Pick a find, a link or a file.");

@@ -1,6 +1,6 @@
 // Read your site: Petri reads the real getnummo.com, live (D04, M02), then shows what it learned (D05).
 import { Star } from "@phosphor-icons/react";
-import { Ascii, Browser, Btn, Chip, D, Frame, Header, Label, MFrame, Stage } from "./kit";
+import { Browser, Btn, Chip, D, Frame, Header, Label, MFrame, Stage } from "./kit";
 import { BOX_ANSWER, BOX_N, BOX_NAME, BoxN, Box, FEATURES, HOME, MAPPED, PAGES, PageShot, PageTile, READING_AT, READ_CREDITS, SetupCSS, TOPICS, Tick, boxesOf, creditsAt, featuresFoundBy } from "./Setup";
 
 const AT = READING_AT; // page 9 of 24 is being read
@@ -16,8 +16,8 @@ function Progress({ dark = true, short }: { dark?: boolean; short?: boolean }) {
     <div className="mono flex items-center gap-2" style={{ fontSize: short ? 11 : 12, lineHeight: "16px", color: dark ? "#F7F7F2" : "#0B0C0A" }}>
       <span className="live-dot" />
       {short
-        ? <span>Reading {AT} of {PAGES.length}<span style={{ color: "#A8A69E" }}> · </span>{n(MAPPED)} mapped<span style={{ color: "#A8A69E" }}> · </span>{CREDITS} credits</span>
-        : <span>Mapped {n(MAPPED)} pages<span style={{ color: "#A8A69E" }}> · </span>reading {AT} of {PAGES.length}<span style={{ color: "#A8A69E" }}> · </span>{CREDITS} Firecrawl credits</span>}
+        ? <span>Reading {AT} of {PAGES.length}<span style={{ color: "var(--sMuted)" }}> · </span>{n(MAPPED)} mapped<span style={{ color: "var(--sMuted)" }}> · </span>{CREDITS} credits</span>
+        : <span>Mapped {n(MAPPED)} pages<span style={{ color: "var(--sMuted)" }}> · </span>reading {AT} of {PAGES.length}<span style={{ color: "var(--sMuted)" }}> · </span>{CREDITS} Firecrawl credits</span>}
     </div>
   );
 }
@@ -33,9 +33,9 @@ function Answers({ landing, compact }: { landing?: Box["id"] | null; compact?: b
           <div key={id} className="flex gap-3">
             <BoxN n={BOX_N[id]} live={live} />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2" style={{ fontSize: 13, lineHeight: "18px", color: "#A8A69E" }}>{BOX_NAME[id]}{live && <span className="live-dot" style={{ width: 6, height: 6 }} />}</div>
+              <div className="flex items-center gap-2" style={{ fontSize: 13, lineHeight: "18px", color: "var(--sMuted)" }}>{BOX_NAME[id]}{live && <span className="live-dot" style={{ width: 6, height: 6 }} />}</div>
               <div style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? "20px" : "22px", color: "#F7F7F2", marginTop: 2 }}>
-                {live ? <>{text.split(" ").slice(0, 3).join(" ")}<span className="su-breathe" style={{ display: "inline-block", width: 8, height: 16, background: "#9BE3BF", marginLeft: 3, verticalAlign: "-2px", borderRadius: 1 }} /></> : text}
+                {live ? <>{text.split(" ").slice(0, 3).join(" ")}<span className="su-breathe" style={{ display: "inline-block", width: 8, height: 16, background: "var(--sGood)", marginLeft: 3, verticalAlign: "-2px", borderRadius: 1 }} /></> : text}
               </div>
             </div>
           </div>
@@ -52,22 +52,21 @@ export function Read() {
       <SetupCSS />
       <Header eyebrow="Set up" title="Reading your site" actions={<Btn kind="secondary">Stop</Btn>} />
       <Stage night style={{ marginTop: 20, padding: 28 }}>
-        <Ascii name="magnifier" size={500} style={{ right: -150, bottom: -170 }} opacity={0.08} />
         <div className="flex items-center justify-between">
           <Progress />
-          <span className="t-tiny" style={{ color: "#A8A69E" }}>on your Firecrawl</span>
+          <span className="t-tiny" style={{ color: "var(--sMuted)" }}>on your Firecrawl</span>
         </div>
         <div className="flex" style={{ gap: 32, marginTop: 18, position: "relative" }}>
           <Browser url="getnummo.com" w={724} style={{ flexShrink: 0 }} status={<span className="flex items-center gap-1.5"><span className="live-dot" style={{ width: 6, height: 6, background: "#447D5D" }} />Reading closely</span>}>
             <PageShot page={HOME} boxes={boxesOf(HOME)} landing="do" scanAt={0.655} fill />
           </Browser>
           <div className="min-w-0 flex-1 flex flex-col">
-            <Label style={{ color: "#A8A69E", marginBottom: 14 }}>On the home page</Label>
+            <Label style={{ color: "var(--sMuted)", marginBottom: 14 }}>On the home page</Label>
             <Answers landing="do" />
             <div style={{ height: 1, background: "rgba(247,247,242,.14)", margin: "22px 0 18px" }} />
             <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
-              <Label style={{ color: "#A8A69E" }}>Features so far</Label>
-              <span className="mono" style={{ fontSize: 12, color: "#9BE3BF" }}>{FOUND.length}</span>
+              <Label style={{ color: "var(--sMuted)" }}>Features so far</Label>
+              <span className="mono" style={{ fontSize: 12, color: "var(--sGood)" }}>{FOUND.length}</span>
             </div>
             <div className="flex flex-wrap" style={{ gap: 6 }}>
               {FOUND.map((f, i) => <span key={f.name} className="su-pop" style={{ animationDelay: `${0.1 + i * 0.08}s` }}><Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px" }}>{f.name}</Chip></span>)}
@@ -75,8 +74,8 @@ export function Read() {
           </div>
         </div>
         <div className="flex items-center justify-between" style={{ marginTop: 26 }}>
-          <Label style={{ color: "#A8A69E" }}>{PAGES.length} pages chosen of {n(MAPPED)}</Label>
-          <span className="t-tiny" style={{ color: "#A8A69E" }}>{DONE.length} read · 2 reading · {PAGES.length - AT} to go</span>
+          <Label style={{ color: "var(--sMuted)" }}>{PAGES.length} pages chosen of {n(MAPPED)}</Label>
+          <span className="t-tiny" style={{ color: "var(--sMuted)" }}>{DONE.length} read · 2 reading · {PAGES.length - AT} to go</span>
         </div>
         <div className="flex" style={{ gap: 10, marginTop: 12, overflow: "hidden", WebkitMaskImage: "linear-gradient(90deg, #000 82%, transparent)", maskImage: "linear-gradient(90deg, #000 82%, transparent)" }}>
           {PAGES.map((p, i) => <PageTile key={p.path} p={p} state={stateOf(i)} w={100} onScreen={i === 0} />)}
@@ -144,7 +143,7 @@ export function ReadDone() {
       <div className="flex" style={{ gap: 24, marginTop: 20, alignItems: "stretch" }}>
         <Stage style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column" }}>
           <div className="mono flex items-center gap-2" style={{ fontSize: 12, lineHeight: "16px" }}>
-            <Tick s={14} dark /><span>Read {PAGES.length} of {n(MAPPED)} pages<span style={{ color: "#A8A69E" }}> · </span>{READ_CREDITS} Firecrawl credits</span>
+            <Tick s={14} dark /><span>Read {PAGES.length} of {n(MAPPED)} pages<span style={{ color: "var(--sMuted)" }}> · </span>{READ_CREDITS} Firecrawl credits</span>
           </div>
           <div style={{ marginTop: 16, flex: 1, minHeight: 380, display: "flex" }}>
             <Browser url="getnummo.com" status={<span className="flex items-center gap-1.5"><Tick s={12} />Read</span>}>
@@ -152,8 +151,8 @@ export function ReadDone() {
             </Browser>
           </div>
           <div className="flex items-center justify-between" style={{ marginTop: 22 }}>
-            <Label style={{ color: "#A8A69E" }}>Every page read</Label>
-            <span className="t-tiny" style={{ color: "#A8A69E" }}>{PAGES.length} of {n(MAPPED)} · the rest are mostly card pages</span>
+            <Label style={{ color: "var(--sMuted)" }}>Every page read</Label>
+            <span className="t-tiny" style={{ color: "var(--sMuted)" }}>{PAGES.length} of {n(MAPPED)} · the rest are mostly card pages</span>
           </div>
           <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, ${tw}px)`, gap, marginTop: 12 }}>
             {PAGES.map((p) => <PageTile key={p.path} p={p} state="done" w={tw} path={false} />)}
@@ -176,7 +175,6 @@ export function MRead() {
       </div>
       <div style={{ padding: "0 16px" }}>
         <Stage night style={{ padding: 16 }}>
-          <Ascii name="magnifier" size={360} style={{ right: -130, bottom: -110 }} opacity={0.08} />
           <Progress short />
           <div style={{ marginTop: 14, position: "relative" }}>
             <Browser url="getnummo.com" status={<span className="live-dot" style={{ width: 6, height: 6, background: "#447D5D" }} />}>
@@ -188,12 +186,12 @@ export function MRead() {
             {PAGES.map((p, i) => <PageTile key={p.path} p={p} state={stateOf(i)} w={76} onScreen={i === 0} />)}
           </div>
           <div className="flex items-center justify-between" style={{ marginTop: 18, marginBottom: 10 }}>
-            <Label style={{ color: "#A8A69E" }}>Features so far</Label>
-            <span className="mono" style={{ fontSize: 12, color: "#9BE3BF" }}>{FOUND.length}</span>
+            <Label style={{ color: "var(--sMuted)" }}>Features so far</Label>
+            <span className="mono" style={{ fontSize: 12, color: "var(--sGood)" }}>{FOUND.length}</span>
           </div>
           <div className="flex flex-wrap" style={{ gap: 6, position: "relative" }}>
             {FOUND.slice(0, 5).map((f, i) => <span key={f.name} className="su-pop" style={{ animationDelay: `${0.1 + i * 0.08}s` }}><Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px" }}>{f.name}</Chip></span>)}
-            <Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px", color: "#A8A69E" }}>+{FOUND.length - 5}</Chip>
+            <Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px", color: "var(--sMuted)" }}>+{FOUND.length - 5}</Chip>
           </div>
         </Stage>
       </div>

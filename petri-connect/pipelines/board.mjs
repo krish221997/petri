@@ -30,7 +30,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const str = (x, n = 200) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
-export const ROUTES = ["graphics", "film", "avatar", "story", "creator"];
+export const ROUTES = ["graphics", "film", "avatar", "story", "scenes", "creator"];
 const SCENE_NAMES = ["headline", "character", "duo", "counter", "number", "rule", "split", "bars", "ring", "list", "notification", "calendar", "quote", "screen", "end", "clip"];
 const catalog = () => readJson(`${ROOT}video/scenes.json`, null);
 const sceneNames = () => { const c = catalog(); const s = c?.scenes; return s ? (Array.isArray(s) ? s.map((x) => x.name ?? x.scene).filter(Boolean) : Object.keys(s)) : SCENE_NAMES; };
@@ -150,7 +150,7 @@ ${bd?.grammar ? JSON.stringify({ summary: bd.grammar.summary, rules: bd.grammar.
 The app's own look (from its design files):
 ${JSON.stringify({ palette: look?.palette ?? [], type: look?.type ?? null, rules: look?.rules ?? [], line: look?.line ?? "" }, null, 1)}
 
-How it is made: ${route === "film" ? "the person films themselves saying the script; graphics go over and between their footage" : route === "avatar" ? "an AI presenter says the script; graphics go between" : route === "story" ? "a few AI shots of one character, in the app's colors, between drawn frames" : "drawn in Remotion only: characters, numbers, cards and the app's real screens"}.
+How it is made: ${route === "film" ? "the person films themselves saying the script; graphics go over and between their footage" : route === "avatar" ? "an AI presenter says the script; graphics go between" : route === "story" ? "a few AI shots of one character, in the app's colors, between drawn frames" : route === "scenes" ? "AI shots like theirs, the same scene idea carrying this app's message; the words on screen go over the shots" : "drawn in Remotion only: characters, numbers, cards and the app's real screens"}.
 The script mentions these people: ${str((m.script?.beats ?? []).map((b) => b.ours).join(" "), 1500)}
 
 Return {"look": {"mode": "dark or light (which ground suits the app and the North Star)", "bg": "#hex ground", "surface": "#hex cards on the ground", "ink": "#hex text on surface", "inkOnBg": "#hex text on the ground", "muted": "#hex quiet text", "accent": "#hex the app's signature highlight", "accentInk": "#hex text on accent", "action": "#hex", "good": "#hex money kept", "bad": "#hex over the line", "warn": "#hex", "fonts": {"display": "family", "body": "family", "numbers": "family", "mono": "family or null"}, "radius": number}, "cast": [0 to 2 characters the script needs: its example person, by the name the script uses, drawn in our own way (never the North Star's look for them): {"id": "lowercase", "name": "Name", "skin": "#hex", "hair": "#hex", "hairStyle": "curly|short|long|bun|bald", "top": "#hex in the app's palette", "bottom": "#hex", "extra": "glasses|none"}], "captions": {"style": "pill (white pill, the spoken word on an accent chip), words (dark box, lit word) or off: match the North Star", "place": "low (75% down), lower (69%) or middle: match the North Star"}, "direction": "4 to 6 sentences every frame must follow: the visual idea, how often the picture changes, motion, how characters and numbers are used, what the North Star does that we keep in spirit"}. Every color must be one of the app's palette colors or white or near-black, except skin and hair, which are natural human tones.`;
@@ -174,6 +174,7 @@ const routeLine = (route) => ({
   graphics: "Every frame is drawn by Remotion. No `clip` frames.",
   film: "The person films themselves saying the script in one take. Most frames are `clip` with src \"you\", from = the frame's start (their recording runs continuously), with an overlay where it helps; cut away to drawn frames where the North Star cuts away. Never put words in their mouth: the voice is their own recording.",
   avatar: "An AI presenter says the script. Frames where the presenter talks are `clip` with src \"talk-<beat index>\" and from = seconds since that beat began; set needs \"ai\". Cut away to drawn frames often, like the North Star.",
+  scenes: "Theirs is AI footage, so every frame is an AI shot remade from the same part of theirs: `clip` with src \"ai-<frame number>\", needs \"ai\", and props.prompt = one plain sentence keeping their shot's subject, setting and motion, changed only as far as needed to carry this app's message (no text, no logos in the picture). Keep their visual idea; never replace it with text cards or charts. Words on screen go over the shot as an overlay, the way theirs shows them.",
   story: "A few frames (at most one in four, only where a moving shot of the character truly beats a drawn frame) are AI shots: `clip` with src \"ai-<frame number>\", needs \"ai\", and props.prompt = one plain sentence describing the shot (the character, the place, the action; no text on screen). All other frames are drawn.",
 }[route] ?? "");
 
@@ -290,8 +291,9 @@ export function startBoard(uid, host, id, { route: wanted } = {}) {
   if (!aiReady()) throw err("Claude Code is not installed on this computer, so Petri can't plan the frames.");
   const m0 = savedMake(uid, id);
   if (!m0?.script) throw err("Write the script first.");
-  const route = ROUTES.includes(wanted) ? wanted : m0.make?.route ?? "graphics";
-  return startJob(`board:${uid}:${id}`, [["words", "Time every word of the voice"], ["direct", "Pick the look and the cast"], ["plan", "Plan every frame against theirs"], ["stills", "Draw a still of every frame"]], async ({ step, job }) => {
+  const route = ROUTES.includes(wanted) ? wanted : routeOf(m0, savedBreakdown(uid, id));
+  const film = route === "film";
+  return startJob(`board:${uid}:${id}`, [["words", film ? "Hear every word of your take" : "Time every word of the voice"], ["direct", film ? "Pick the look for the text on screen" : "Pick the look and the cast"], ["plan", "Plan every frame against theirs"], ["stills", "Draw a still of every frame"]], async ({ step, job }) => {
     const m = savedMake(uid, id);
     step("words", "running");
     const v = await voiceOf(uid, m, route);
@@ -479,6 +481,24 @@ export async function musicFromPath(uid, id, raw) {
   return saveMake(uid, id, { music: { file: name, name: path.basename(p).slice(0, 60), secs: await duration(abs(uid, name)).catch(() => null), gain: 0.12, at: new Date().toISOString() } });
 }
 export const noMusic = (uid, id) => saveMake(uid, id, { music: null });
+/** How this make is made: the person's own pick (saved with a time), else what their video needs (the
+ *  breakdown's route: a real person talking = "film", the person films themselves), else drawn.
+ *  A route saved with no time was a fallback from before 24 Dec, never a pick, so it doesn't count. */
+export function routeOf(m, bd) {
+  const chosen = m?.make?.at && ROUTES.includes(m.make.route) ? m.make.route : null;
+  const pick = ROUTES.includes(bd?.grammar?.route) ? bd.grammar.route : null;
+  return chosen ?? measuredRoute(bd) ?? pick ?? "graphics";
+}
+/** The one route the numbers settle on their own: a real person talking a good part of the time
+ *  means you on camera (your take is the spine, drawn cutaways where theirs cuts away). Everything
+ *  else is drawn by Remotion unless the breakdown says code cannot draw it; AI files only for those
+ *  genuine cases, or when the person picks AI scenes. Null when the numbers don't settle it. */
+export function measuredRoute(bd) {
+  const kinds = bd?.grammar?.kinds;
+  if (!Array.isArray(kinds) || !kinds.length) return null;
+  const person = kinds.filter((k) => k.kind === "person talking").reduce((a, k) => a + (+k.share || 0), 0);
+  return person >= 0.4 ? "film" : null;
+}
 export function setMakeRoute(uid, id, route) {
   if (!ROUTES.includes(route)) throw err("Pick how to make it.");
   const m = savedMake(uid, id) ?? {};

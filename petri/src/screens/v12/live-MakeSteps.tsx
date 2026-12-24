@@ -2,9 +2,10 @@
 // server; a later step that an edit dated shows "Update", with its cost where money is spent (ElevenLabs
 // characters, a fal price). Claude Code and Remotion run on this Mac and carry no cost tag.
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowCounterClockwise, Check, Copy, DownloadSimple, FilmSlate, FolderOpen, MagicWand, MusicNotes, PencilSimple, Sparkle, UserFocus, VideoCamera, Waveform } from "@phosphor-icons/react";
-import { Ascii, Btn, D, Label, PLATFORM_NAME, Stage, k, to, useD } from "./kit";
+import { ArrowRight, ArrowCounterClockwise, Check, Copy, DownloadSimple, FilmReel, FilmSlate, FolderOpen, MagicWand, Minus, MusicNotes, PencilSimple, Plus, Sparkle, UserFocus, VideoCamera, Waveform, X } from "@phosphor-icons/react";
+import { Btn, D, Label, PLATFORM_NAME, Stage, k, to, useD } from "./kit";
 import { loadView } from "./live";
 import { C, tm } from "./Make";
 import { AskCard, AskInput, PetriSays, Studio, UpdateBanner, YouSay, stepHref, type StudioProps } from "./live-MakeShell";
@@ -31,12 +32,116 @@ function Next({ M, to: step, children }: { M: MakeM; to: StepKey; children: Reac
 function Empty({ art, line, children, dark = false }: { art: string; line: ReactNode; children?: ReactNode; dark?: boolean }) {
   return (
     <Stage night={dark} style={{ padding: "40px 28px", minHeight: 300, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, background: dark ? undefined : "#fff", color: dark ? undefined : C.ink, border: dark ? undefined : `1px solid ${C.line}` }}>
-      <Ascii name={art} tone={dark ? "white" : "ink"} size={420} style={{ right: -140, top: -60 }} opacity={dark ? 0.1 : 0.08} />
       <div className="serif" style={{ fontSize: 26, lineHeight: "33px", maxWidth: 460, position: "relative" }}>{line}</div>
       {children && <div className="flex flex-col items-start" style={{ gap: 14, position: "relative" }}>{children}</div>}
     </Stage>
   );
 }
+/** A step before it has anything: one sentence, the steps Petri will run, the step's button (inside the card on
+ *  desktop; the phone keeps it stuck to the bottom), and a preview built from this make's own data. */
+function Before({ phone, line, steps, live, action, note, preview, children }: { phone?: boolean; line: ReactNode; steps?: string[]; live?: boolean; action?: ReactNode; note?: ReactNode; preview?: ReactNode; children?: ReactNode }) {
+  return (
+    <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 24, padding: phone ? "24px 20px" : 32, display: "grid", gridTemplateColumns: phone || !preview ? "minmax(0, 1fr)" : "minmax(300px, 5fr) minmax(0, 7fr)", gap: phone ? 28 : 48, alignItems: "start" }}>
+      <div className="flex flex-col" style={{ gap: 22, minWidth: 0 }}>
+        <div className="serif" style={{ fontSize: 26, lineHeight: "33px", maxWidth: 480 }}>{line}</div>
+        {steps && (
+          <ol className="flex flex-col" style={{ gap: 10, margin: 0, padding: 0, listStyle: "none" }}>
+            {steps.map((x, i) => (
+              <li key={x} className="flex items-center gap-3" style={{ fontSize: 15, lineHeight: "22px" }}>
+                <span className="mono" style={{ width: 22, height: 22, borderRadius: 99, border: `1px solid ${C.strong}`, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: C.muted, flexShrink: 0 }}>{i + 1}</span>{x}
+              </li>
+            ))}
+          </ol>
+        )}
+        {((action && !phone) || note) && (
+          <div className="flex items-center flex-wrap" style={{ gap: "10px 16px" }}>
+            {!phone && action}
+            {note && <span className="flex items-center gap-2 t-small muted">{live && <span className="live-dot" style={{ background: C.forest }} />}{note}</span>}
+          </div>
+        )}
+        {children}
+      </div>
+      {preview && <div style={{ minWidth: 0 }}>{preview}</div>}
+    </div>
+  );
+}
+/** A preview's heading row: a label, and a quiet fact on the right. */
+const PreviewHead = ({ label, meta }: { label: ReactNode; meta?: ReactNode }) => (
+  <div className="flex items-baseline justify-between gap-3" style={{ marginBottom: 10 }}><Label>{label}</Label>{meta && <span className="mono" style={{ fontSize: 11, color: C.faint, whiteSpace: "nowrap" }}>{meta}</span>}</div>
+);
+const beatThumb = (M: MakeM, bi: number) => bdSrc(M.beats[bi]?.moments[0]?.thumb) || null;
+/** Their beats as rows (picture, name, when), each holding what goes in it: your script lines when there are
+ *  some (timed once the voice has timed them), else what happens in theirs. */
+function BeatRows({ M, timed }: { M: MakeM; timed?: boolean }) {
+  const byBeat = new Map<number, typeof M.lines>();
+  for (const l of M.lines) byBeat.set(l.beat, [...(byBeat.get(l.beat) ?? []), l]);
+  const n = Math.max(M.beats.length, ...M.lines.map((l) => l.beat + 1), 0);
+  const rows = Array.from({ length: n }, (_, bi) => ({ bi, b: M.beats[bi] ?? null, lines: byBeat.get(bi) ?? [] })).filter((r) => r.b || r.lines.length);
+  return (
+    <div className="flex flex-col" style={{ borderTop: `1px solid ${C.line}` }}>
+      {rows.map(({ bi, b, lines }) => {
+        const src = beatThumb(M, bi);
+        return (
+          <div key={bi} className="flex gap-4" style={{ padding: "14px 0", borderBottom: `1px solid ${C.line}` }}>
+            <div style={{ width: 36, height: 64, borderRadius: 6, overflow: "hidden", background: C.warm, flexShrink: 0 }}>{src && <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}</div>
+            <div style={{ width: 84, flexShrink: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, lineHeight: "22px" }}>{lines[0]?.label ?? b?.label}</div>
+              {b && <div className="mono" style={{ fontSize: 11, color: C.faint }}>theirs {tm(b.start)}</div>}
+            </div>
+            <div className="flex-1 flex flex-col" style={{ gap: 8, minWidth: 0 }}>
+              {lines.length ? lines.map((l) => (
+                <div key={l.k} className="flex gap-3">
+                  {timed && <span className="mono" style={{ fontSize: 12, lineHeight: "22px", color: C.faint, width: 34, flexShrink: 0 }}>{l.start != null ? tm(l.start) : ""}</span>}
+                  <span style={{ fontSize: 15, lineHeight: "22px" }}>{l.says}</span>
+                </div>
+              )) : <span className="clamp3" style={{ fontSize: 14, lineHeight: "21px", color: C.muted }}>{b?.note}</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+/** Chips in a row under a small heading (the idea's features, your site's features). */
+const ChipRow = ({ label, items }: { label: string; items: string[] }) => (items.length ? (
+  <div style={{ marginTop: 18 }}>
+    <PreviewHead label={label} />
+    <div className="flex flex-wrap" style={{ gap: 6 }}>{items.map((x) => <span key={x} style={{ fontSize: 13, lineHeight: "18px", padding: "5px 10px", borderRadius: 99, background: C.warm }}>{x}</span>)}</div>
+  </div>
+) : null);
+/** The storyboard's stills, small, filling the width; the last tile says how many more. */
+function StillStrip({ M }: { M: MakeM }) {
+  const [box, w] = useBoxW<HTMLDivElement>(520);
+  const per = Math.max(6, Math.floor((w + 6) / (54 + 6)));
+  const n = M.frames.length;
+  const show = n > per * 2 ? per * 2 - 1 : n;
+  return (
+    <div ref={box} style={{ display: "grid", gridTemplateColumns: `repeat(${per}, minmax(0, 1fr))`, gap: 6 }}>
+      {M.frames.slice(0, show).map((f, i) => {
+        const src = M.still(i);
+        return <div key={f.i} style={{ aspectRatio: "9 / 16", borderRadius: 6, overflow: "hidden", background: C.warm }}>{src && <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}</div>;
+      })}
+      {n > show && <div className="mono" style={{ aspectRatio: "9 / 16", borderRadius: 6, background: C.warm, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: C.muted }}>+{n - show}</div>}
+    </div>
+  );
+}
+/** What the idea is drafted from: their beats, and what your site sells. */
+function IdeaReads({ M }: { M: MakeM }) {
+  const d = useD();
+  const feats = ((d.brief?.features ?? []) as any[]).filter((f) => f?.name && f.on !== false).sort((a, b) => Number(!!b.star) - Number(!!a.star)).map((f) => String(f.name)).slice(0, 10);
+  return (
+    <>
+      <PreviewHead label="It reads their video" meta={`${M.beats.length} beats · ${tm(M.theirSecs)}`} />
+      <BeatRows M={M} />
+      <ChipRow label={`And what ${M.host ?? "your site"} sells`} items={feats} />
+    </>
+  );
+}
+// The steps the server's jobs run (pipelines/board.mjs startBoard / startRender), in the same words.
+const BOARD_STEPS = ["Time every word of the voice", "Pick the look and the cast", "Plan every frame against theirs", "Draw a still of every frame"];
+const RENDER_STEPS = ["Gather the voice, music, screens and fonts", "Draw every frame", "Save the video"];
+const FILM_BOARD_STEPS = ["Hear every word of your take", "Pick the look for the text on screen", "Plan every frame against theirs", "Draw a still of every frame"];
+
 const busyLabel = (b: string | null, key: string, idle: string, doing: string) => (b === key ? doing : idle);
 
 /** After an action that makes or changes a make: reload the make, and the site view (the rail and the Make yours list). */
@@ -47,10 +152,22 @@ const WAYS = [
   { route: "graphics", icon: MagicWand, t: "Drawn", d: "Characters, numbers and cards", cost: "ElevenLabs" },
   { route: "film", icon: VideoCamera, t: "You on camera", d: "Teleprompter, your own voice" },
   { route: "avatar", icon: UserFocus, t: "AI presenter", d: "A made-up face reads it", cost: "fal · per beat", ai: true },
-  { route: "story", icon: FilmSlate, t: "AI shots", d: "A still per shot, approved first", cost: "fal · per shot" },
+  { route: "scenes", icon: FilmReel, t: "AI scenes", d: "Every shot remade like theirs, a still approved first", cost: "fal · per shot" },
+  { route: "story", icon: FilmSlate, t: "Drawn + AI shots", d: "A few moving shots, each still approved first", cost: "fal · per shot" },
 ] as const;
-const KIND_NAME: Record<string, string> = { "drawn character": "drawn characters", number: "number cards", chart: "charts", "text card": "text cards", person: "a person on camera", screen: "app screens", footage: "filmed footage" };
+const KIND_NAME: Record<string, string> = { "person talking": "a person talking to camera", "drawn character": "drawn characters", number: "number cards", chart: "charts", "text card": "text cards", person: "a person on camera", screen: "app screens", footage: "filmed footage", "AI footage": "AI footage", "app screen": "app screens", "screen recording": "screen recordings", other: "other pictures" };
 const kindName = (x: string) => KIND_NAME[x] ?? (x.endsWith("s") ? x : `${x}s`);
+/** Petri's pick from what was measured in theirs: the same rule as measuredRoute in
+ *  petri-connect/pipelines/board.mjs, so the words here always match the route the server uses. */
+function measuredPick(bd: any): { route: string; why: string } | null {
+  const kinds: { kind: string; share: number }[] = bd?.grammar?.kinds ?? [];
+  if (!kinds.length) return null;
+  const share = (names: string[]) => kinds.filter((k) => names.includes(k.kind)).reduce((a, k) => a + (+k.share || 0), 0);
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const person = share(["person talking"]);
+  if (person >= 0.4) return { route: "film", why: `A real person talks to camera ${pct(person)} of the time, so you film yourself reading your script, and the text on screen goes over your take.` };
+  return null;
+}
 /** Twelve moments spread across their video (a chapter's first picture is already in the chapters row). */
 const sample = (ms: LMoment[], n = 12) => (ms.length <= n ? ms : Array.from({ length: n }, (_, i) => ms[Math.min(ms.length - 1, Math.round(((i + 0.5) * ms.length) / n))]));
 
@@ -77,7 +194,6 @@ export function TheirsStep(p: StepProps) {
       secondary: watch,
       center: (
         <Stage night style={{ padding: 28, minHeight: 340 }}>
-          <Ascii name="magnifier" size={460} style={{ right: -150, top: -40 }} opacity={0.1} />
           <div style={{ position: "relative", maxWidth: 460 }}>
             <span className="flex items-center gap-2" style={{ fontSize: 13, color: failed ? "#E9C9AE" : C.mint }}>{!failed && <span className="live-dot" />}{failed ? "Petri stopped reading" : "Reading on this Mac"}</span>
             <div className="serif" style={{ fontSize: 30, lineHeight: "37px", marginTop: 12 }}>{failed ? "Their video couldn't be read." : "Reading their video, frame by frame."}</div>
@@ -98,8 +214,10 @@ export function TheirsStep(p: StepProps) {
   const list = sel != null ? M.beats[sel].moments : all ? M.moments : sample(M.moments);
   const kinds = Object.entries(M.moments.reduce<Record<string, number>>((a, x) => { a[x.kind] = (a[x.kind] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
   const recurs = ((bd.grammar?.recurring ?? []) as { name: string; share: number }[]).slice(0, 4);
-  const route = M.m?.route ?? bd.grammar?.route ?? "graphics";
-  const pick = bd.grammar?.route ?? "graphics";
+  const route = M.route;
+  const measured = measuredPick(bd);
+  const pick = measured?.route ?? bd.grammar?.route ?? "graphics";
+  const why = measured?.why || (pick === bd.grammar?.route ? bd.grammar?.why ?? "" : "");
   const toggle = (i: number) => setSel((s) => (s === i ? null : i));
   const two = bw >= 520;
   return shell({
@@ -161,6 +279,7 @@ export function TheirsStep(p: StepProps) {
       </div>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginBottom: 10 }}><Label>How to make yours</Label><span className="t-tiny faint">Petri's pick: {WAYS.find((w) => w.route === pick)?.t.toLowerCase() ?? pick}, like theirs</span></div>
+        {why && <div style={{ fontSize: 14, lineHeight: "21px", color: C.muted, marginBottom: 12, maxWidth: 720 }}>{why}</div>}
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${bw < 460 ? 2 : 4}, minmax(0, 1fr))`, gap: 8 }}>
           {WAYS.map((w) => {
             const on = route === w.route;
@@ -197,7 +316,7 @@ export function TheirsStep(p: StepProps) {
             {recurs.map((r) => (
               <div key={r.name}>
                 <div className="flex justify-between gap-2" style={{ fontSize: 12 }}><span className="clamp2">{cap(r.name)}</span><span className="mono" style={{ color: C.muted }}>{Math.round(r.share * 100)}%</span></div>
-                <div style={{ height: 4, borderRadius: 4, background: C.warm, marginTop: 3 }}><div style={{ width: `${r.share * 100}%`, height: "100%", borderRadius: 4, background: C.ink }} /></div>
+                <div style={{ height: 4, borderRadius: 4, background: C.warm, marginTop: 3 }}><div style={{ width: `${r.share * 100}%`, height: "100%", borderRadius: 4, background: C.forest }} /></div>
               </div>
             ))}
           </div>
@@ -266,11 +385,13 @@ export function IdeaStep(p: StepProps) {
   const save = (patch: any) => A.run("save", () => MK.saveIdea(M.apiId, patch), M.reload);
   if (!idea) return shell({
     primary: M.ready ? <Btn arrow onClick={draft}>{busyLabel(A.busy, "idea", "Draft the idea", "Drafting the idea")}</Btn> : undefined,
-    center: <Empty art="bulb" line={A.busy === "idea" ? "Claude Code is reading their video and drafting your idea." : "Petri drafts your idea from their video: what it teaches, what you keep, where your product comes in."}>
-      {A.busy !== "idea" && M.ready && <Btn arrow onClick={draft}>Draft the idea</Btn>}
-      {A.busy === "idea" && <span className="flex items-center gap-2 t-small muted"><span className="live-dot" style={{ background: C.forest }} />On this Mac, about a minute</span>}
-      <ErrLine>{A.err}</ErrLine>
-    </Empty>,
+    actions: <></>,
+    center: (
+      <Before phone={p.phone} line={A.busy === "idea" ? "Claude Code is reading their video and drafting your idea." : "Petri drafts your idea from their video: what it teaches, what you keep, where your product comes in."}
+        action={A.busy !== "idea" && M.ready ? <Btn arrow onClick={draft}>Draft the idea</Btn> : undefined} live={A.busy === "idea"} note="On this Mac, about a minute" preview={<IdeaReads M={M} />}>
+        <ErrLine>{A.err}</ErrLine>
+      </Before>
+    ),
   });
   const th = idea.theirs ?? {};
   const feats: [string, "lead" | "mention" | "out"][] = [...(idea.lead ?? []).map((f: string) => [f, "lead"]), ...(idea.mention ?? []).map((f: string) => [f, "mention"]), ...(idea.out ?? []).map((f: string) => [f, "out"])] as any;
@@ -348,7 +469,7 @@ export function IdeaStep(p: StepProps) {
 function VRow({ tag, what, meta, on, action }: { tag: string; what: ReactNode; meta?: string; on?: boolean; action?: ReactNode }) {
   return (
     <div className="flex items-center gap-2.5" style={{ minHeight: 34, borderTop: `1px solid ${C.line}` }}>
-      <span className="mono" style={{ minWidth: 26, height: 20, padding: "0 6px", borderRadius: 6, fontSize: 11, lineHeight: "20px", textAlign: "center", background: on ? C.ink : C.warm, color: on ? C.stone : C.muted, flexShrink: 0 }}>{tag}</span>
+      <span className="mono" style={{ minWidth: 26, height: 20, padding: "0 6px", borderRadius: 6, fontSize: 11, lineHeight: "20px", textAlign: "center", background: on ? C.forest : C.warm, color: on ? "#fff" : C.muted, flexShrink: 0 }}>{tag}</span>
       <span className="clamp1 flex-1" style={{ fontSize: 13, fontWeight: on ? 600 : 500 }}>{what}</span>
       {meta && <span className="mono" style={{ fontSize: 11, color: C.faint }}>{meta}</span>}
       {action}
@@ -418,10 +539,15 @@ export function ScriptStep(p: StepProps) {
   }), [timed, sentences, M.ourSecs, M.theirSecs]);
   if (!script) return shell({
     primary: M.m?.idea ? <Btn arrow onClick={write}>{busyLabel(A.busy, "script", "Write the script", "Writing the script")}</Btn> : <Next M={M} to="idea">Draft the idea first</Next>,
-    center: <Empty art="chat" line={A.busy === "script" ? "Claude Code is writing your script from the idea." : M.m?.idea ? "Petri writes your script from the idea, beat by beat against theirs." : "The script comes from your idea. Draft the idea first."}>
-      {A.busy === "script" && <span className="flex items-center gap-2 t-small muted"><span className="live-dot" style={{ background: C.forest }} />On this Mac, about a minute</span>}
-      <ErrLine>{A.err}</ErrLine>
-    </Empty>,
+    actions: <></>,
+    center: (
+      <Before phone={p.phone} line={A.busy === "script" ? "Claude Code is writing your script from the idea." : M.m?.idea ? "Petri writes your script from the idea, beat by beat against theirs." : "The script comes from your idea. Draft the idea first."}
+        action={!M.m?.idea ? <Next M={M} to="idea">Draft the idea</Next> : A.busy !== "script" ? <Btn arrow onClick={write}>Write the script</Btn> : undefined}
+        live={A.busy === "script"} note={M.m?.idea ? "On this Mac, about a minute" : undefined}
+        preview={<><PreviewHead label="It follows their beats" meta={`${M.beats.length} beats · ${tm(M.theirSecs)}`} /><BeatRows M={M} /><ChipRow label="Leads with" items={(M.m?.idea?.lead ?? []) as string[]} /></>}>
+        <ErrLine>{A.err}</ErrLine>
+      </Before>
+    ),
   });
   const saveLine = async (k: number, says: string) => {
     const l = M.lines[k];
@@ -434,7 +560,8 @@ export function ScriptStep(p: StepProps) {
   const hiBeat = edit != null ? blocks.findIndex((b: any) => b.lines.some((l: any) => l.k === edit)) : null;
   const diff = Math.round(M.theirSecs - M.ourSecs);
   const voiceName = shortVoice(M.m?.voice?.name);
-  const primary = !M.has.voice ? <Next M={M} to="voice">Choose a voice</Next> : M.stale.voice ? <Next M={M} to="voice">Update the voice</Next> : <Next M={M} to="voice">Voice</Next>;
+  const primary = M.film ? <Next M={M} to="voice">{M.has.voice ? "Your take" : "Record yourself"}</Next>
+    : !M.has.voice ? <Next M={M} to="voice">Choose a voice</Next> : M.stale.voice ? <Next M={M} to="voice">Update the voice</Next> : <Next M={M} to="voice">Voice</Next>;
   return shell({
     primary,
     banner: M.stale.voice ? <UpdateBanner cost={`ElevenLabs ${chars(M.scriptChars)}`} action={last ? <Btn kind="ghost" size="sm" icon={<ArrowCounterClockwise size={14} />} onClick={undo}>Undo</Btn> : undefined}>You changed the script. Voice, storyboard and video need an update.</UpdateBanner>
@@ -461,7 +588,7 @@ export function ScriptStep(p: StepProps) {
           return (
             <div key={i} style={{ padding: "13px 0 15px", borderTop: `1px solid ${C.line}`, marginTop: i ? 0 : 14 }}>
               <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 10 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "20px", padding: "0 8px", borderRadius: 6, background: on ? C.ink : C.warm, color: on ? C.stone : C.ink }}>{b.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "20px", padding: "0 8px", borderRadius: 6, background: on ? C.forest : C.warm, color: on ? "#fff" : C.ink }}>{b.label}</span>
                 <span style={{ fontSize: 13, color: C.muted }}>{b.lines.length} {b.lines.length === 1 ? "line" : "lines"}</span>
                 <span className="mono" style={{ marginLeft: "auto", fontSize: 11, color: C.muted }}>{tm(b.start)}–{tm(b.end)}</span>
                 {firstTheirs && <span className="mono" style={{ fontSize: 11, color: C.faint }}>theirs {tm(firstTheirs.t)}</span>}
@@ -503,7 +630,145 @@ export function ScriptStep(p: StepProps) {
 }
 
 // ---------------------------------------------------------------- 4 · the voice
+// ---------------------------------------------------------------- 4 · you on camera
+/** Your take, as a phone-shaped player. */
+function TakeVideo({ M, w }: { M: MakeM; w: number }) {
+  return M.take ? <video src={M.take.src} controls playsInline preload="metadata" style={{ width: w, maxWidth: "100%", aspectRatio: "9 / 16", borderRadius: 16, background: "#0B0C0A", objectFit: "cover", display: "block" }} /> : null;
+}
+/** Pick a video and send it as your take: progress while it uploads, then while whisper hears it on this Mac. */
+function TakePicker({ M, label, kind = "primary", setErr }: { M: MakeM; label: string; kind?: "primary" | "secondary"; setErr: (e: string | null) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [prog, setProg] = useState<number | null>(null);
+  const send = async (f?: File) => {
+    if (!f) return;
+    setErr(null); setProg(0);
+    try { await MK.take(M.apiId, f, setProg); setProg(1); await refresh(M); }
+    catch (e) { setErr(errText(e)); }
+    finally { setProg(null); if (ref.current) ref.current.value = ""; }
+  };
+  return (
+    <>
+      <input ref={ref} type="file" accept="video/*" hidden onChange={(e) => send(e.target.files?.[0])} />
+      <Btn kind={kind} arrow={kind === "primary" && prog == null} onClick={() => prog == null && ref.current?.click()}>{prog == null ? label : prog < 1 ? `Uploading ${Math.round(prog * 100)}%` : "Hearing every word"}</Btn>
+    </>
+  );
+}
+/** The script full screen, scrolling at a speaking pace, to read to the lens from behind the phone.
+ *  Space or a click starts and pauses, the arrows change the pace, Esc closes. */
+function Teleprompter({ M, onClose }: { M: MakeM; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  const [pace, setPace] = useState(1);
+  // the whole script passes in about their video's length (else 2.5 words a second), faster or slower by the pace
+  const secs = Math.max(8, (M.theirSecs || M.words / 2.5 || 20) / pace);
+  const faster = (d: number) => setPace((x) => Math.min(2, Math.max(0.5, Math.round((x + d) * 10) / 10)));
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); }
+      else if (e.key === " ") { e.preventDefault(); setOn((v) => !v); }
+      else if (e.key === "ArrowUp") faster(0.1);
+      else if (e.key === "ArrowDown") faster(-0.1);
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [onClose]);
+  useEffect(() => {
+    if (!on) return;
+    let raf = 0, last = performance.now();
+    const tick = (t: number) => {
+      const el = box.current;
+      if (el) {
+        const dist = el.scrollHeight - el.clientHeight;
+        el.scrollTop = Math.min(dist, el.scrollTop + (dist / secs) * ((t - last) / 1000));
+        if (el.scrollTop >= dist - 1) setOn(false);
+      }
+      last = t; raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, secs]);
+  const round = { width: 40, height: 40, borderRadius: 99, border: "1px solid rgba(255,255,255,.3)", background: "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" } as const;
+  return createPortal(
+    <div className="v12 stage" role="dialog" aria-label="Teleprompter" style={{ position: "fixed", inset: 0, zIndex: 200, minHeight: 0, borderRadius: 0, display: "flex", flexDirection: "column" }}>
+      <div className="flex items-center justify-between gap-3" style={{ padding: "16px 24px", position: "relative", zIndex: 2 }}>
+        <span className="t-label clamp1" style={{ color: "var(--sMuted)" }}>Teleprompter · {M.title}</span>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Slower" onClick={() => faster(-0.1)} style={round}><Minus size={16} /></button>
+          <span className="mono" style={{ fontSize: 13, width: 44, textAlign: "center" }}>{pace.toFixed(1)}×</span>
+          <button type="button" aria-label="Faster" onClick={() => faster(0.1)} style={round}><Plus size={16} /></button>
+          <Btn onClick={() => setOn((v) => !v)} style={{ marginLeft: 8, minWidth: 88 }}>{on ? "Pause" : "Start"}</Btn>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ ...round, marginLeft: 4 }}><X size={16} /></button>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: "38vh", height: 2, background: "rgba(255,255,255,.3)", zIndex: 1 }} />
+      <div ref={box} onClick={() => setOn((v) => !v)} className="no-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "calc(38vh - 72px) max(24px, 12vw) 62vh", cursor: "pointer" }}>
+        {M.lines.map((l) => <p key={l.k} className="serif" style={{ fontSize: "clamp(30px, 4.2vw, 56px)", lineHeight: 1.25, margin: "0 0 0.8em" }}>{l.says}</p>)}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+/** Step 4 when you film it yourself: read the script to the camera in one take, upload it, and Petri cuts the storyboard on it. */
+function RecordStep(p: StepProps) {
+  const { M, phone } = p;
+  const shell = useShell(p, "voice");
+  const [err, setErr] = useState<string | null>(null);
+  const [prompt, setPrompt] = useState(false);
+  const who = M.theirs?.name || (M.theirs?.handle ? `@${M.theirs.handle}` : "they");
+  const tele = prompt ? <Teleprompter M={M} onClose={() => setPrompt(false)} /> : null;
+  if (!M.m?.script) return shell({ primary: <Next M={M} to="script">Write the script first</Next>, actions: <></>, center: (
+    <Before phone={phone} line="You read your script to the camera. Write the script first." action={<Next M={M} to="script">Write the script</Next>}
+      preview={<><PreviewHead label="Their beats" meta={`${M.beats.length} beats · ${tm(M.theirSecs)}`} /><BeatRows M={M} /></>} />
+  ) });
+  if (!M.take) return shell({
+    primary: <TakePicker M={M} label="Upload your take" setErr={setErr} />,
+    actions: <></>,
+    center: (
+      <>
+        <Before phone={phone} line={`Film yourself reading the script, the way ${who} did.`}
+          steps={["Phone upright at eye level, head and shoulders in frame", "Read the lines in one take, looking at the lens", "Upload the take. Petri hears every word and adds the text on screen and captions"]}
+          action={<><TakePicker M={M} label="Upload your take" setErr={setErr} /><Btn kind="secondary" onClick={() => setPrompt(true)}>Read it full screen</Btn></>}
+          note="mp4, mov or webm · stays on this Mac"
+          preview={<><PreviewHead label="Your lines, beat by beat" meta={`theirs ${tm(M.theirSecs)}`} /><BeatRows M={M} /></>}>
+          <ErrLine>{err}</ErrLine>
+        </Before>
+        {tele}
+      </>
+    ),
+  });
+  const heard = M.take.words ?? null;
+  const low = heard != null && M.words > 0 && heard < M.words * 0.6;
+  return shell({
+    primary: <Next M={M} to="storyboard">{M.has.storyboard ? "Storyboard" : "Plan the storyboard"}</Next>,
+    secondary: phone ? <TakePicker M={M} label="New take" kind="secondary" setErr={setErr} /> : undefined,
+    actions: <></>,
+    center: (
+      <>
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 24, padding: phone ? "24px 20px" : 32, display: "grid", gridTemplateColumns: phone ? "minmax(0, 1fr)" : "auto minmax(0, 1fr)", gap: phone ? 24 : 40, alignItems: "start" }}>
+          <TakeVideo M={M} w={phone ? 320 : 260} />
+          <div className="flex flex-col" style={{ gap: 22, minWidth: 0 }}>
+            <div className="serif" style={{ fontSize: 26, lineHeight: "33px", maxWidth: 480 }}>Your take is in. The storyboard is cut on it next.</div>
+            <div className="mono flex flex-wrap" style={{ gap: "6px 20px", fontSize: 13 }}>
+              {M.take.secs != null && <span><span style={{ color: C.faint }}>Yours </span>{tm(M.take.secs)}</span>}
+              {M.theirSecs > 0 && <span><span style={{ color: C.faint }}>Theirs </span>{tm(M.theirSecs)}</span>}
+              {heard != null && <span><span style={{ color: C.faint }}>Words heard </span>{heard}{M.words ? ` of ${M.words}` : ""}</span>}
+              {M.take.at && <span><span style={{ color: C.faint }}>Uploaded </span>{fmtDay(M.take.at)} · {fmtTime(M.take.at)}</span>}
+            </div>
+            {low && <div className="t-small" style={{ color: C.clay }}>Petri heard fewer words than the script has. Check the sound, or record again.</div>}
+            {!phone && <div className="flex items-center flex-wrap" style={{ gap: "10px 12px" }}><Next M={M} to="storyboard">{M.has.storyboard ? "Storyboard" : "Plan the storyboard"}</Next><TakePicker M={M} label="Upload a new take" kind="secondary" setErr={setErr} /><Btn kind="ghost" onClick={() => setPrompt(true)}>Read it full screen</Btn></div>}
+            <ErrLine>{err}</ErrLine>
+          </div>
+        </div>
+        {tele}
+      </>
+    ),
+  });
+}
+/** Step 4 is the made voice, or, when you film it yourself, your own take. */
 export function VoiceStep(p: StepProps) {
+  return p.M.film ? <RecordStep {...p} /> : <MadeVoiceStep {...p} />;
+}
+function MadeVoiceStep(p: StepProps) {
   const { M } = p;
   const shell = useShell(p, "voice");
   const A = useAct();
@@ -528,7 +793,10 @@ export function VoiceStep(p: StepProps) {
   const heardSample = () => { if (!m?.samples && m) MK.heard(M.apiId, null, "sample").then(M.reload).catch(() => undefined); };
   const fullProg = useProgress(m?.voice?.src);
   const hookProg = useProgress(tri?.src);
-  if (!m?.script) return shell({ primary: <Next M={M} to="script">Write the script first</Next>, center: <Empty art="chat" line="The voice reads your script. Write the script first." /> });
+  if (!m?.script) return shell({ primary: <Next M={M} to="script">Write the script first</Next>, actions: <></>, center: (
+    <Before phone={p.phone} line="The voice reads your script. Write the script first." action={<Next M={M} to="script">Write the script</Next>}
+      preview={<><PreviewHead label="Their beats" meta={`${M.beats.length} beats · ${tm(M.theirSecs)}`} /><BeatRows M={M} /></>} />
+  ) });
   const order = (list ?? []).slice().sort((a, b) => (b.id === m.voice?.id ? 1 : 0) - (a.id === m.voice?.id ? 1 : 0) || (tries[b.id] ? 1 : 0) - (tries[a.id] ? 1 : 0));
   const shown = all ? order : order.slice(0, 10);
   const voiceBtn = (full?: boolean) => <Btn full={full} cost={chars(M.scriptChars)} onClick={voiceIt} style={!tri?.heard || A.busy ? { opacity: 0.5, pointerEvents: "none" } : undefined}>{busyLabel(A.busy, "voice", m.voice ? (M.stale.voice && m.voice.id === chosen ? "Voice it again" : "Voice it") : "Voice it", "Voicing the script")}</Btn>;
@@ -561,7 +829,6 @@ export function VoiceStep(p: StepProps) {
         {order.length > 10 && <Btn kind="ghost" size="sm" onClick={() => setAll((x) => !x)} style={{ marginTop: 8 }}>{all ? "Show fewer" : `Show all ${order.length}`}</Btn>}
       </div>
       {chosen && <Stage style={{ padding: p.phone ? 20 : 28 }}>
-        <Ascii name="chat" size={360} style={{ right: -120, top: -90 }} opacity={0.08} />
         <div className="flex flex-wrap items-center justify-between gap-2" style={{ position: "relative" }}><Label style={{ color: C.mint }}>{shortVoice(name)} · your hook</Label><span className="mono" style={{ fontSize: 11, color: C.sMuted }}>{chars(hookChars)} · ElevenLabs</span></div>
         <div className="serif" style={{ fontSize: p.phone ? 22 : 26, lineHeight: p.phone ? "29px" : "33px", marginTop: 12, maxWidth: 460, position: "relative" }}>“{m.hook?.text}”</div>
         {tri ? <>
@@ -784,17 +1051,35 @@ export function BoardStep(p: StepProps) {
   if (!M.has.storyboard) {
     const running = M.running(job);
     return shell({
-      primary: !M.has.voice ? <Next M={M} to="voice">Voice the script first</Next> : running ? undefined : <Btn arrow onClick={draw}>{busyLabel(A.busy, "board", "Draw the storyboard", "Starting")}</Btn>,
+      primary: !M.has.voice ? <Next M={M} to="voice">{M.film ? "Record yourself first" : "Voice the script first"}</Next> : running ? undefined : <Btn arrow onClick={draw}>{busyLabel(A.busy, "board", M.film ? "Plan the storyboard" : "Draw the storyboard", "Starting")}</Btn>,
       center: running || job?.status === "failed" ? (
         <Stage night style={{ padding: 28, minHeight: 340 }}>
-          <Ascii name="record" size={460} style={{ right: -150, top: -30 }} opacity={0.09} />
           <div style={{ position: "relative", maxWidth: 460 }}>
             <div className="serif" style={{ fontSize: 30, lineHeight: "37px" }}>{job?.status === "failed" ? "The storyboard stopped." : "Planning every frame against theirs."}</div>
             <div style={{ marginTop: 22 }}><JobSteps job={job} dark /></div>
             {job?.status === "failed" && <ErrLine dark style={{ marginTop: 16 }} action={<Btn size="sm" dark kind="secondary" onClick={draw}>Try again</Btn>}>{job.error}</ErrLine>}
           </div>
         </Stage>
-      ) : <Empty art="record" line={M.has.voice ? `Petri plans every frame against theirs, timed to ${voice}'s voice, and draws a still of each.` : "The storyboard is timed to your voice. Voice the script first."}><ErrLine>{A.err}</ErrLine></Empty>,
+      ) : M.film && M.has.voice ? (
+        <Before phone={p.phone} line="Petri hears every word of your take and plans the text on screen, the captions and any cutaways against theirs." steps={FILM_BOARD_STEPS}
+          action={<Btn arrow onClick={draw}>{busyLabel(A.busy, "board", "Plan the storyboard", "Starting")}</Btn>} note="On this Mac, with Claude Code and Remotion"
+          preview={<><PreviewHead label="Your take" meta={M.take?.secs ? tm(M.take.secs) : undefined} /><TakeVideo M={M} w={180} /></>}>
+          <ErrLine>{A.err}</ErrLine>
+        </Before>
+      ) : M.film ? (
+        <Before phone={p.phone} line="The storyboard is cut on your own take. Record yourself first." action={<Next M={M} to="voice">Record yourself</Next>}
+          preview={<><PreviewHead label={M.lines.length ? "Your lines" : "Their beats"} /><BeatRows M={M} /></>} />
+      ) : M.has.voice ? (
+        <Before phone={p.phone} line={`Petri plans every frame against theirs, timed to ${voice}'s voice, and draws a still of each.`} steps={BOARD_STEPS}
+          action={<Btn arrow onClick={draw}>{busyLabel(A.busy, "board", "Draw the storyboard", "Starting")}</Btn>} note="On this Mac, with Claude Code and Remotion"
+          preview={<><PreviewHead label={`Your lines, timed to ${voice}'s voice`} meta={tm(M.ourSecs)} /><BeatRows M={M} timed /></>}>
+          <ErrLine>{A.err}</ErrLine>
+        </Before>
+      ) : (
+        <Before phone={p.phone} line="The storyboard is timed to your voice. Voice the script first." action={<Next M={M} to="voice">Voice the script</Next>}
+          preview={<><PreviewHead label={M.lines.length ? "Your lines" : "Their beats"} /><BeatRows M={M} /></>} />
+      ),
+      actions: running ? undefined : <></>,
     });
   }
   const cols = Math.max(4, Math.min(12, Math.floor((bw - 40) / 46)));
@@ -814,7 +1099,7 @@ export function BoardStep(p: StepProps) {
         <Stage style={{ padding: "20px 20px 22px" }}>
           {M.running(job) && <div style={{ marginBottom: 16, padding: 14, borderRadius: 14, background: "rgba(247,247,242,.06)", border: `1px solid ${C.sLine}` }}><JobSteps job={job} dark /></div>}
           <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginBottom: 14 }}>
-            <Label style={{ color: C.sMuted }}>{M.frames.length} frames{voice ? `, timed to ${voice}'s voice` : ""}</Label>
+            <Label style={{ color: C.sMuted }}>{M.frames.length} frames{M.film ? ", cut on your take" : voice ? `, timed to ${voice}'s voice` : ""}</Label>
             <span className="mono" style={{ fontSize: 11, color: C.sMuted }}>{fbeat >= 0 ? `${M.ourBeats[fbeat].label} · ` : ""}{tm(M.ourSecs)}</span>
           </div>
           <Density M={M} w={bw - 40} sel={i} />
@@ -920,7 +1205,6 @@ export function VideoStep(p: StepProps) {
       primary: !M.has.storyboard ? <Next M={M} to="storyboard">Draw the storyboard first</Next> : rjob ? undefined : <Btn arrow onClick={render}>{busyLabel(A.busy, "render", "Make the video", "Starting")}</Btn>,
       center: rjob || M.jobs.render?.status === "failed" ? (
         <Stage night style={{ padding: 28, minHeight: 360 }}>
-          <Ascii name="record" size={500} style={{ right: -170, top: 20 }} opacity={0.09} />
           <div style={{ position: "relative", maxWidth: 460 }}>
             <span className="flex items-center gap-2" style={{ fontSize: 13, color: C.mint }}>{rjob && <span className="live-dot" />}{rjob ? "Making v1 on this Mac" : "The video stopped"}</span>
             <div className="serif" style={{ fontSize: 30, lineHeight: "37px", marginTop: 12 }}>{rjob ? `Drawing all ${M.frames.length} frames.` : "Remotion couldn't finish."}</div>
@@ -928,7 +1212,17 @@ export function VideoStep(p: StepProps) {
             {!rjob && <ErrLine dark style={{ marginTop: 16 }} action={<Btn size="sm" dark kind="secondary" onClick={render}>Try again</Btn>}>{M.jobs.render?.error}</ErrLine>}
           </div>
         </Stage>
-      ) : <Empty art="record" line={M.has.storyboard ? `Remotion draws your ${M.frames.length} frames into one video, on this Mac.` : "Your video is drawn from the storyboard. Draw the storyboard first."}><ErrLine>{A.err}</ErrLine></Empty>,
+      ) : M.has.storyboard ? (
+        <Before phone={p.phone} line={`Remotion draws your ${M.frames.length} frames into one video, on this Mac.`} steps={RENDER_STEPS}
+          action={<Btn arrow onClick={render}>{busyLabel(A.busy, "render", "Make the video", "Starting")}</Btn>} note="On this Mac, with Remotion"
+          preview={<><PreviewHead label="Your storyboard" meta={`${M.frames.length} frames · ${tm(M.ourSecs)}`} /><StillStrip M={M} /></>}>
+          <ErrLine>{A.err}</ErrLine>
+        </Before>
+      ) : (
+        <Before phone={p.phone} line="Your video is drawn from the storyboard. Draw the storyboard first." action={<Next M={M} to="storyboard">Draw the storyboard</Next>}
+          preview={<><PreviewHead label={M.lines.length ? "Your lines" : "Their beats"} meta={M.has.voice ? tm(M.ourSecs) : undefined} /><BeatRows M={M} timed={M.has.voice} /></>} />
+      ),
+      actions: rjob ? undefined : <></>,
     });
   }
   const vi = Math.min(pick ?? n - 1, n - 1);

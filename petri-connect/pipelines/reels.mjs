@@ -103,6 +103,7 @@ export const instagram = {
 const TT_OFF = { shouldDownloadVideos: false, shouldDownloadCovers: false, shouldDownloadSlideshowImages: false, shouldDownloadAvatars: false, shouldDownloadMusicCovers: false, downloadSubtitlesOptions: "NEVER_DOWNLOAD_SUBTITLES" };
 const ttReel = (i) => ({
   id: `tt-${i.id}`, code: String(i.id), platform: "tiktok", handle: i.authorMeta?.name, name: i.authorMeta?.nickName || i.authorMeta?.name,
+  followers: num(i.authorMeta?.fans), // on every search result, so Petri can pick who to measure before paying to (space.mjs pickToMeasure)
   views: num(i.playCount), likes: num(i.diggCount), comments: num(i.commentCount), shares: num(i.shareCount),
   posted: i.createTimeISO ?? null, poster: i.videoMeta?.coverUrl ?? null, avatar: i.authorMeta?.avatar ?? null, url: i.webVideoUrl ?? null,
   video: i.mediaUrls?.[0] ?? null, caption: i.text ?? "", secs: num(i.videoMeta?.duration), verified: i.authorMeta?.verified ?? null, pinned: !!i.isPinned, transcript: null,
@@ -158,6 +159,24 @@ export async function ytAiLabel(code) {
 export const quota = { used: 0, searches: 0 };
 export const youtube = {
   app: "youtube-data", label: "YouTube",
+  /**
+   * Subscribers per channel id, before anyone is measured (space.mjs pickToMeasure): 50 channels a call,
+   * part statistics only, free on the person's YouTube grant. A hidden count is left out. Never throws:
+   * when YouTube stops answering, the channels read so far come back and the rest stay unknown.
+   */
+  async followers(uid, channelIds) {
+    const out = new Map();
+    const ids = [...new Set(channelIds.filter(Boolean))];
+    for (let i = 0; i < ids.length; i += 50) {
+      try {
+        const r = await call(uid, "yt.channels", { query: { part: "statistics", id: ids.slice(i, i + 50).join(","), maxResults: "50" } });
+        if (!r.ok) break;
+        quota.used += 1;
+        for (const c of r.data?.items ?? []) if (c?.id && !c.statistics?.hiddenSubscriberCount) { const n = num(c.statistics?.subscriberCount); if (n !== null) out.set(c.id, n); }
+      } catch { break; }
+    }
+    return out;
+  },
   async search(uid, terms, size = {}) {
     const after = new Date(Date.now() - (size.windowDays ?? 90) * DAY).toISOString().replace(/\.\d+Z$/, "Z");
     const want = size.videos ?? 50;

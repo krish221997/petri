@@ -6,6 +6,7 @@ import { WorkingPage } from "./Working";
 import { liveSetup } from "./live-Setup";
 import { livePeople } from "./live-People";
 import { liveMake } from "./live-Make";
+import { liveLook } from "./live-Look";
 
 export type LiveRoute = { path: string; el: ComponentType };
 
@@ -13,7 +14,7 @@ export const liveRoutes: LiveRoute[] = [
   { path: "/", el: () => <Landing at={0} /> },
   { path: "/working", el: WorkingPage },
   { path: "/working/:id", el: WorkingPage },
-  ...liveSetup, ...livePeople, ...liveMake,
+  ...liveSetup, ...livePeople, ...liveMake, ...liveLook,
 ];
 
 /** Old paths from earlier versions, sent to their new page. */

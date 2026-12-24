@@ -3,7 +3,7 @@
 // board shows the same number for the same thing.
 import type { CSSProperties, ReactNode } from "react";
 import { Check, Star, ArrowRight, Globe, Translate, CalendarBlank, UsersThree, PencilSimple, Plus, X } from "@phosphor-icons/react";
-import { D, KIND, KindChip, Kind, PLogo, SiteBadge, k, usd, findsList, feed, Find, Btn, Label, Dot } from "./kit";
+import { D, KIND, PLogo, SiteBadge, k, usd, findsList, feed, Find, Btn, Label, Dot } from "./kit";
 
 // ---------------------------------------------------------------- the read
 export const PAGES = D.scan.pages as any[];
@@ -59,21 +59,18 @@ export const PLAN = D.search.plan;
 export const QUOTE = D.search.quote;
 export const SPENT = D.search.spent as number; // 0.903
 export const TIKTOK_MIN = 0.5; // from D.search.apps.tiktok.error: "the allowed minimum of $0.50"
-const FIND_KINDS = ["breakout", "steady", "rising"] as const;
-const findKeys = (kd: (typeof FIND_KINDS)[number]) => (D.finds[kd] as any[]).map((x) => ({ key: x.key as string, platform: x.platform as string, kind: kd }));
-export const ALL_FINDS = FIND_KINDS.flatMap(findKeys);
+/** Every breakout in the snapshot (breakouts are Petri's only finds). */
+export const ALL_FINDS = (D.finds.breakout as any[]).map((x) => ({ key: x.key as string, platform: x.platform as string, kind: "breakout" as const }));
 const youtubeCreators = (D.creators as any[]).filter((c) => c.platform === "youtube");
 const instagramCreators = (D.creators as any[]).filter((c) => c.platform === "instagram");
 
-export type Lane = { app: App; found: number; onTopic: number; measured: number; toMeasure: number; finds: number; byKind: Record<string, number>; usd: number; failed: boolean };
+export type Lane = { app: App; found: number; onTopic: number; measured: number; toMeasure: number; breakouts: number; usd: number; failed: boolean };
 function laneOf(app: App, measuredKeys: Set<string> | null): Lane {
   const a = D.search.apps[app];
   const creators = (D.creators as any[]).filter((c) => c.platform === app);
   const measured = measuredKeys ? creators.filter((c) => measuredKeys.has(c.key)).length : a.measured;
-  const fs = ALL_FINDS.filter((f) => f.platform === app && (!measuredKeys || measuredKeys.has(f.key)));
-  const byKind: Record<string, number> = { breakout: 0, steady: 0, rising: 0 };
-  fs.forEach((f) => byKind[f.kind]++);
-  return { app, found: a.found, onTopic: a.onTopic, measured, toMeasure: a.measured, finds: fs.length, byKind, usd: a.usd, failed: a.status === "failed" };
+  const breakouts = ALL_FINDS.filter((f) => f.platform === app && (!measuredKeys || measuredKeys.has(f.key))).length;
+  return { app, found: a.found, onTopic: a.onTopic, measured, toMeasure: a.measured, breakouts, usd: a.usd, failed: a.status === "failed" };
 }
 /** Finished search: the real numbers. */
 export const FINAL = APPS3.map((a) => laneOf(a, null));
@@ -83,7 +80,6 @@ export const MID_YT_MEASURED = 11;
 export const MEASURED_MID = new Set<string>([...instagramCreators.map((c) => c.key), ...youtubeCreators.slice(0, MID_YT_MEASURED).map((c) => c.key)]);
 export const MID = APPS3.map((a) => laneOf(a, MEASURED_MID));
 export const sum = (ls: Lane[], f: (l: Lane) => number) => ls.reduce((s, l) => s + f(l), 0);
-export const kindTotal = (ls: Lane[], kd: string) => sum(ls, (l) => l.byKind[kd] ?? 0);
 
 // ---------------------------------------------------------------- videos for the lanes
 const FEED = feed();
@@ -104,14 +100,10 @@ export function laneItems(app: string, keptFirst = true): Item[] {
 }
 
 // ---------------------------------------------------------------- top finds (the payoff)
-const ALLF = findsList();
-const best = (kd: Kind, by: (f: Find) => number) => ALLF.filter((f) => f.kind === kd && f.poster).sort((a, b) => by(b) - by(a))[0];
-export const TOP3: Find[] = [
-  best("breakout", (f) => f.over ?? 0),
-  best("steady", (f) => Number(f.short.split("/")[0]) / Number(f.short.split("/")[1] || 1)),
-  best("rising", (f) => parseFloat(f.short) || 0),
-].filter(Boolean);
-export const exampleOf = (kd: Kind): Find => ALLF.find((f) => f.kind === kd && f.hist.length >= 10) ?? ALLF.find((f) => f.kind === kd)!;
+/** Every breakout with a cover, biggest first. */
+export const BREAKOUTS: Find[] = findsList().filter((f) => f.kind === "breakout" && f.poster).sort((a, b) => (b.over ?? 0) - (a.over ?? 0));
+/** The three biggest breakouts. */
+export const TOP3: Find[] = BREAKOUTS.slice(0, 3);
 
 // ---------------------------------------------------------------- sites
 export const SITES = D.sites as any[];
@@ -134,7 +126,7 @@ export function SetupCSS() {
 .v12 .su-breathe { animation: su-breathe 1.6s ease-in-out infinite; }
 .v12 .su-glow { animation: su-glow 2.2s ease-in-out infinite; }
 .v12 .su-tile-scan { animation: su-tile-scan 2.4s ease-in-out infinite alternate; }
-.v12 .su-landing { background-image: linear-gradient(90deg, #9BE3BF 50%, transparent 0), linear-gradient(90deg, #9BE3BF 50%, transparent 0), linear-gradient(0deg, #9BE3BF 50%, transparent 0), linear-gradient(0deg, #9BE3BF 50%, transparent 0);
+.v12 .su-landing { background-image: linear-gradient(90deg, var(--sGood) 50%, transparent 0), linear-gradient(90deg, var(--sGood) 50%, transparent 0), linear-gradient(0deg, var(--sGood) 50%, transparent 0), linear-gradient(0deg, var(--sGood) 50%, transparent 0);
   background-repeat: repeat-x, repeat-x, repeat-y, repeat-y; background-size: 12px 1.5px, 12px 1.5px, 1.5px 12px, 1.5px 12px; background-position: 0 0, 0 100%, 0 0, 100% 0; animation: su-dash .8s linear infinite; }
 `}</style>
   );
@@ -156,7 +148,7 @@ export function Toggle({ on, dark, size = "md", onClick, label }: { on: boolean;
 export function Word({ children, tag, dark, remove, onRemove, style }: { children: ReactNode; tag?: boolean; dark?: boolean; remove?: boolean; onRemove?: () => void; style?: CSSProperties }) {
   const x = { width: 18, height: 18, marginLeft: 3, borderRadius: 99, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#7C7A72" } as CSSProperties;
   return (
-    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full" style={{ height: 26, padding: remove || onRemove ? "0 4px 0 10px" : "0 10px", fontSize: 13, lineHeight: "18px", background: dark ? "rgba(247,247,242,.08)" : "#F0EFEA", color: tag ? (dark ? "#A8A69E" : "#57564F") : dark ? "#F7F7F2" : "#0B0C0A", ...style }}>
+    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full" style={{ height: 26, padding: remove || onRemove ? "0 4px 0 10px" : "0 10px", fontSize: 13, lineHeight: "18px", background: dark ? "rgba(247,247,242,.08)" : "#F0EFEA", color: tag ? (dark ? "var(--sMuted)" : "#57564F") : dark ? "#F7F7F2" : "#0B0C0A", ...style }}>
       {tag && <span style={{ opacity: 0.6, marginRight: 1 }}>#</span>}{children}
       {onRemove ? <button type="button" aria-label={`Remove ${typeof children === "string" ? children : ""}`.trim()} onClick={onRemove} className="v12-x" style={{ ...x, border: 0, background: "none", padding: 0 }}><X size={10} weight="bold" /></button>
         : remove && <span aria-label="Remove" style={x}><X size={10} weight="bold" /></span>}
@@ -179,11 +171,11 @@ export function AddWord({ label, typed, focused }: { label: string; typed?: stri
   );
 }
 
-/** A count of one kind of find, drawn in that kind's colours. */
-export function KindCount({ kind, n, label, zero }: { kind: Kind; n: number; label?: string; zero?: boolean }) {
-  if (!n && !zero) return null;
+/** A count of breakouts, in the breakout's colours. Nothing at all for none (no zero counts). */
+export function KindCount({ kind = "breakout", n, label }: { kind?: "breakout"; n: number; label?: string }) {
+  if (!n) return null;
   const c = KIND[kind];
-  const name = label ?? (kind === "breakout" ? (n === 1 ? "breakout" : "breakouts") : kind === "most" ? "most viewed" : kind === "check" ? "to check" : kind);
+  const name = label ?? (n === 1 ? "breakout" : "breakouts");
   return (
     <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full" style={{ background: c.bg, color: c.fg, border: c.border ? `1px solid ${c.border}` : undefined, fontSize: 11, lineHeight: "16px", padding: "2px 8px", fontWeight: 500 }}>
       <span className="mono" style={{ fontWeight: 500 }}>{n}</span>{name}
@@ -193,14 +185,14 @@ export function KindCount({ kind, n, label, zero }: { kind: Kind; n: number; lab
 
 /** Round tick: done. */
 export const Tick = ({ s = 16, dark }: { s?: number; dark?: boolean }) => (
-  <span style={{ width: s, height: s, borderRadius: 99, background: dark ? "#9BE3BF" : "#447D5D", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+  <span style={{ width: s, height: s, borderRadius: 99, background: dark ? "var(--sGood)" : "#447D5D", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
     <Check size={s * 0.62} weight="bold" color={dark ? "#1E4234" : "#fff"} />
   </span>
 );
 
 /** The number marker shared by a box on the page and its answer. */
 export const BoxN = ({ n, dark = true, live }: { n: number; dark?: boolean; live?: boolean }) => (
-  <span className="mono" style={{ width: 18, height: 18, borderRadius: 6, background: live ? "transparent" : dark ? "#9BE3BF" : "#447D5D", border: live ? "1.5px dashed #9BE3BF" : "none", color: live ? "#9BE3BF" : dark ? "#1E4234" : "#fff", fontSize: 11, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
+  <span className="mono" style={{ width: 18, height: 18, borderRadius: 6, background: live ? "transparent" : dark ? "var(--sGood)" : "#447D5D", border: live ? "1.5px dashed var(--sGood)" : "none", color: live ? "var(--sGood)" : dark ? "#1E4234" : "#fff", fontSize: 11, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
 );
 
 /** A page screenshot with the three boxes on it and, while reading, the scan line. */
@@ -223,7 +215,7 @@ function PageShotBody({ page, boxes = [], landing, scanAt, labels = true, scale 
         <>
           <div style={{ position: "absolute", left: 0, right: 0, top: `${scanAt * 100}%`, bottom: 0, background: "rgba(11,12,10,.5)" }} />
           <div style={{ position: "absolute", left: 0, right: 0, top: `calc(${scanAt * 100}% - 70px)`, height: 70, background: "linear-gradient(180deg, rgba(155,227,191,0), rgba(155,227,191,.16))" }} />
-          <div className="su-glow" style={{ position: "absolute", left: 0, right: 0, top: `${scanAt * 100}%`, height: 2, background: "#9BE3BF" }} />
+          <div className="su-glow" style={{ position: "absolute", left: 0, right: 0, top: `${scanAt * 100}%`, height: 2, background: "var(--sGood)" }} />
         </>
       )}
       {boxes.map((b, i) => {
@@ -231,10 +223,10 @@ function PageShotBody({ page, boxes = [], landing, scanAt, labels = true, scale 
         const side = b.id === "sell" ? "top" : b.id === "say" ? "left" : "right";
         const tag: CSSProperties = side === "top" ? { left: -1, bottom: "calc(100% + 6px)" } : side === "left" ? { right: "calc(100% + 8px)", top: "50%", transform: "translateY(-50%)" } : { left: "calc(100% + 8px)", top: "50%", transform: "translateY(-50%)" };
         return (
-          <div key={b.id} className={live ? "su-landing" : "su-pop"} style={{ position: "absolute", left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%`, borderRadius: 6 * scale, border: live ? "none" : "1.5px solid #9BE3BF", background: live ? "rgba(155,227,191,.06)" : "rgba(155,227,191,.10)", animationDelay: live ? undefined : `${0.25 + i * 0.35}s` }}>
+          <div key={b.id} className={live ? "su-landing" : "su-pop"} style={{ position: "absolute", left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%`, borderRadius: 6 * scale, border: live ? "none" : "1.5px solid var(--sGood)", background: live ? "rgba(155,227,191,.06)" : "rgba(155,227,191,.10)", animationDelay: live ? undefined : `${0.25 + i * 0.35}s` }}>
             {labels === "n" && <span style={{ position: "absolute", left: -7, top: -9 }}><BoxN n={BOX_N[b.id]} live={live} /></span>}
             {labels === true && (
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap" style={{ position: "absolute", ...tag, height: 22 * scale, padding: `0 ${8 * scale}px 0 ${3 * scale}px`, borderRadius: 7 * scale, background: live ? "rgba(11,12,10,.78)" : "#9BE3BF", color: live ? "#9BE3BF" : "#1E4234", fontSize: 12 * scale, fontWeight: 600, border: live ? "1px solid rgba(155,227,191,.5)" : "none" }}>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap" style={{ position: "absolute", ...tag, height: 22 * scale, padding: `0 ${8 * scale}px 0 ${3 * scale}px`, borderRadius: 7 * scale, background: live ? "rgba(11,12,10,.78)" : "var(--sGood)", color: live ? "var(--sGood)" : "#1E4234", fontSize: 12 * scale, fontWeight: 600, border: live ? "1px solid rgba(155,227,191,.5)" : "none" }}>
                 <BoxN n={BOX_N[b.id]} live={live} />{BOX_NAME[b.id]}{live && <span className="live-dot" style={{ width: 6, height: 6 }} />}
               </span>
             )}
@@ -250,14 +242,14 @@ export function PageTile({ p, state, w = 104, path = true, onScreen }: { p: any;
   const h = Math.round((w * 9) / 16);
   return (
     <div style={{ width: w, flexShrink: 0 }}>
-      <div style={{ width: w, height: h, borderRadius: 8, overflow: "hidden", position: "relative", background: state === "queued" ? "rgba(247,247,242,.04)" : "#1B1B19", border: state === "queued" ? "1px dashed rgba(247,247,242,.18)" : onScreen ? "1.5px solid #F7F7F2" : state === "live" ? "1.5px solid #9BE3BF" : "1px solid rgba(247,247,242,.10)" }}>
+      <div style={{ width: w, height: h, borderRadius: 8, overflow: "hidden", position: "relative", background: state === "queued" ? "rgba(247,247,242,.04)" : "#1B1B19", border: state === "queued" ? "1px dashed rgba(247,247,242,.18)" : onScreen ? "1.5px solid #F7F7F2" : state === "live" ? "1.5px solid var(--sGood)" : "1px solid rgba(247,247,242,.10)" }}>
         {state !== "queued" && <img src={p.screenshot} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", opacity: state === "live" ? 0.9 : 1 }} />}
-        {state === "live" && !onScreen && <div className="su-tile-scan" style={{ position: "absolute", left: 0, right: 0, height: 1.5, background: "#9BE3BF", boxShadow: "0 0 8px 2px rgba(155,227,191,.6)" }} />}
+        {state === "live" && !onScreen && <div className="su-tile-scan" style={{ position: "absolute", left: 0, right: 0, height: 1.5, background: "var(--sGood)", boxShadow: "0 0 8px 2px rgba(155,227,191,.6)" }} />}
         {state === "done" && <span style={{ position: "absolute", right: 4, top: 4 }}><Tick s={14} dark /></span>}
         {state === "live" && <span style={{ position: "absolute", right: 5, top: 5, width: 14, height: 14, borderRadius: 99, background: "rgba(11,12,10,.75)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><span className="live-dot" style={{ width: 6, height: 6 }} /></span>}
         {state === "queued" && path && <span className="mono clamp1" style={{ position: "absolute", left: 6, right: 6, top: "50%", transform: "translateY(-50%)", fontSize: 10, color: "rgba(247,247,242,.35)", textAlign: "center" }}>{p.path}</span>}
       </div>
-      {path && <div className="mono clamp1" style={{ fontSize: 11, lineHeight: "14px", marginTop: 6, color: state === "queued" ? "rgba(247,247,242,.35)" : state === "live" ? "#9BE3BF" : "#A8A69E" }}>{p.path === "/" ? "/ home" : p.path}</div>}
+      {path && <div className="mono clamp1" style={{ fontSize: 11, lineHeight: "14px", marginTop: 6, color: state === "queued" ? "rgba(247,247,242,.35)" : state === "live" ? "var(--sGood)" : "var(--sMuted)" }}>{p.path === "/" ? "/ home" : p.path}</div>}
     </div>
   );
 }
@@ -271,8 +263,7 @@ export function SitesList({ current = "getnummo.com", phone }: { current?: strin
       </div>
       {SITES.map((s) => {
         const on = s.host === current;
-        const f = s.finds ?? {};
-        const kinds: [Kind, number][] = ([["breakout", f.breakout], ["steady", f.steady], ["rising", f.rising], ["most", f.mostViewed]] as [Kind, number][]).filter(([, n]) => n > 0);
+        const breakouts: number = s.finds?.breakout ?? 0;
         return (
           <div key={s.host} className="flex gap-3" style={{ padding: phone ? "14px 12px" : 12, borderRadius: 12, background: on ? "#F7F7F2" : "transparent", border: on ? "1px solid #E6E4DE" : "1px solid transparent", marginBottom: 4 }}>
             <SiteBadge host={s.host} size={36} />
@@ -282,7 +273,7 @@ export function SitesList({ current = "getnummo.com", phone }: { current?: strin
                 {on && <Check size={15} weight="bold" color="#447D5D" style={{ marginLeft: "auto", flexShrink: 0 }} />}
               </div>
               <div className="t-small muted clamp1">{s.kind} · searched {fmtDay(s.searchedAt)}</div>
-              <div className="flex flex-wrap gap-1" style={{ marginTop: 8 }}>{kinds.map(([kd, n]) => <KindCount key={kd} kind={kd} n={n} />)}</div>
+              <div className="flex flex-wrap gap-1" style={{ marginTop: 8 }}>{breakouts ? <KindCount n={breakouts} /> : <span className="t-small muted">Nothing broke out</span>}</div>
               <div className="mono" style={{ fontSize: 11, color: "#7C7A72", marginTop: 8 }}>{s.pages} pages · {s.found} videos · {usd(s.spent)}</div>
             </div>
           </div>

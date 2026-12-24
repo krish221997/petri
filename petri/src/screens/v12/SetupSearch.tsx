@@ -1,7 +1,7 @@
 // Your search: the old "Your brief" and "Search setup" in one page (D06, M03), and Your sites (D03, M12).
 import type { CSSProperties, ReactNode } from "react";
 import { CaretDown, Globe, PencilSimple, Plus, Sparkle, Star, Translate, CalendarBlank, UsersThree } from "@phosphor-icons/react";
-import { Btn, D, Find, Frame, Header, KindBars, KindChip, Kind, Label, MFrame, PLogo, findsList, k, usd } from "./kit";
+import { Btn, D, Frame, Header, Label, MFrame, PLogo, k, usd } from "./kit";
 import { APP_NAME, AddWord, FEATURES, LEARNED, PAGES, PLAN, QUOTE, SetupCSS, SitesList, TOPICS, Toggle, Word } from "./Setup";
 
 const APPS4 = ["youtube", "instagram", "tiktok", "x"] as const;
@@ -10,20 +10,6 @@ const per = (a: string) => QUOTE.per[a] as { videos: number; creators: number; u
 const ON = (a: string) => PLAN.apps.includes(a);
 /** A cost only where money is spent; nothing at all for a free app. */
 const money = (x: number) => (x > 0 ? `$${x.toFixed(2)}` : "");
-const COUNTS: { kind: Kind; rule: string }[] = [
-  { kind: "breakout", rule: `${D.search.rule.over}× their average or more` },
-  { kind: "steady", rule: `${Math.round(D.finds.rules.steadyShare * D.finds.rules.window)} of ${D.finds.rules.window} above half their average` },
-  { kind: "rising", rule: `Last ${D.finds.rules.window} at ${D.finds.rules.risingBy}× the ${D.finds.rules.window} before` },
-  { kind: "most", rule: "Biggest on your topics" },
-];
-/** One real creator per kind whose last posts show the rule plainly. Rising shows 20 posts: the 10 before, then the newest 10. */
-const ALLF = findsList();
-export const EXAMPLE: Record<string, { f: Find; n: number }> = {
-  breakout: { f: ALLF.find((f) => f.kind === "breakout")!, n: 10 },
-  steady: { f: ALLF.find((f) => f.kind === "steady")!, n: 10 },
-  rising: { f: ALLF.find((f) => f.kind === "rising" && f.name.startsWith("Technical Akbar")) ?? ALLF.find((f) => f.kind === "rising")!, n: 20 },
-  most: { f: ALLF.find((f) => f.kind === "most" && f.views != null && f.views === Math.max(...f.hist)) ?? ALLF.find((f) => f.kind === "most")!, n: 10 },
-};
 const markets = (D.brief.markets as any[]).map((m) => (m.code === "AE" ? "UAE" : m.code === "US" ? "US" : m.name)).join(", ");
 const lang = PLAN.language === "en" ? "English" : PLAN.language;
 const sizes = `${k(PLAN.followers[0])} to ${k(PLAN.followers[1])} followers`;
@@ -148,16 +134,6 @@ function MTopicRow({ t, first, state = "plain" }: { t: (typeof TOPICS)[number]; 
   );
 }
 
-function CountTile({ c, w = 126 }: { c: (typeof COUNTS)[number]; w?: number }) {
-  return (
-    <div style={{ border: "1px solid #E6E4DE", borderRadius: 12, padding: 14 }}>
-      <div className="flex items-center justify-between"><KindChip kind={c.kind} size="sm" /><Toggle on size="sm" /></div>
-      <div style={{ marginTop: 14 }}><KindBars f={EXAMPLE[c.kind].f} n={EXAMPLE[c.kind].n} w={w} h={34} /></div>
-      <div className="mono" style={{ fontSize: 11, lineHeight: "15px", color: "#57564F", marginTop: 10 }}>{c.rule}</div>
-    </div>
-  );
-}
-
 function Where({ phone }: { phone?: boolean }) {
   const items: [ReactNode, string][] = [[<Globe size={15} />, markets], [<Translate size={15} />, lang], [<CalendarBlank size={15} />, `Last ${PLAN.windowDays} days`], [<UsersThree size={15} />, sizes]];
   return (
@@ -231,9 +207,6 @@ function SearchBody() {
         </div>
         <Summary />
       </div>
-      <Section label="What counts" right={<span className="t-tiny faint">read from each creator's last 30 posts</span>} style={{ marginTop: 16 }}>
-        <div className="grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>{COUNTS.map((c) => <CountTile key={c.kind} c={c} w={224} />)}</div>
-      </Section>
     </>
   );
 }
@@ -277,9 +250,6 @@ function MSearchBody() {
         <Section label="Topics" right={<span className="t-tiny faint flex items-center gap-1">{TOPICS.length} on · <Star size={10} weight="fill" color="#447D5D" />leads</span>} style={{ padding: 16 }}>
           {TOPICS.map((t, i) => <MTopicRow key={t.name} t={t} first={i === 0} state={i === EDIT_ROW ? "edit" : "plain"} />)}
           <div style={{ marginTop: 12 }}><AddTopic phone /></div>
-        </Section>
-        <Section label="What counts" style={{ padding: 16 }}>
-          <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>{COUNTS.map((c) => <CountTile key={c.kind} c={c} w={128} />)}</div>
         </Section>
       </div>
     </>

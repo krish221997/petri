@@ -1,6 +1,6 @@
 # Builds src/lib/feed.json from real treg pulls (22 Dec 2026). Window: last 90 days.
 import json, datetime, statistics as st, os
-S = '/tmp/claude-501/s/420211594140/scratchpad/'
+S = os.environ.get('PETRI_PULLS', 'pulls/')  # folder holding the raw treg pulls
 NOW = datetime.datetime(2026, 12, 22, tzinfo=datetime.timezone.utc)
 def rdays(r): return r['days'] if r.get('days') is not None else (NOW - igdate(r['id'])).total_seconds() / 86400
 def igdate(i): return datetime.datetime.fromtimestamp(((int(i) >> 23) + 1314220021300) / 1000, datetime.UTC)

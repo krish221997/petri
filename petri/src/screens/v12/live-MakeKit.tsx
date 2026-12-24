@@ -27,6 +27,12 @@ export const STEP_LIST: { id: StepKey; label: string; short: string }[] = [
   { id: "video", label: "Your video", short: "Video" },
 ];
 export const isStep = (s?: string): s is StepKey => STEP_LIST.some((x) => x.id === s);
+/** A step's name: when the person films themselves, the voice step is their own recording. */
+export const stepName = (id: StepKey, film: boolean, short?: boolean) => {
+  if (id === "voice" && film) return short ? "Record" : "Record yourself";
+  const s = STEP_LIST.find((x) => x.id === id)!;
+  return short ? s.short : s.label;
+};
 
 // ---------------------------------------------------------------- small helpers
 /** The make id on disk for a video id (petri-connect's safe()). */
@@ -79,6 +85,16 @@ export const MK = {
   heard: (id: string, voiceId: string | null, kind: "sample" | "hook") => api(`/api/make/${enc(id)}/heard`, { method: "PUT", body: { voiceId, kind } }),
   voice: (id: string, voiceId: string, name: string) => api(`/api/make/${enc(id)}/voice`, { body: { voiceId, name } }),
   how: (id: string, route: string) => api(`/api/make/${enc(id)}/how`, { method: "PUT", body: { route } }),
+  /** Your own take (you on camera), sent to Petri on this Mac; progress 0..1 while it uploads. Petri then hears every word with whisper, here. */
+  take: (id: string, file: File, onProgress?: (f: number) => void) => new Promise<unknown>((resolve, reject) => {
+    const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+    const x = new XMLHttpRequest();
+    x.open("POST", `/api/make/${enc(id)}/own?kind=you&ext=${encodeURIComponent(ext)}`);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    x.onload = () => { let j: any = null; try { j = JSON.parse(x.responseText); } catch { /* not JSON */ } return x.status < 300 ? resolve(j) : reject(new Error(j?.error ?? "The upload didn't finish.")); };
+    x.onerror = () => reject(new Error("The upload didn't finish."));
+    x.send(file);
+  }),
   board: (id: string, host?: string | null, route?: string | null) => api(`/api/make/${enc(id)}/board${hq(host)}`, { body: { route: route ?? undefined } }),
   render: (id: string) => api(`/api/make/${enc(id)}/render`, { body: {} }),
   change: (id: string, text: string) => api(`/api/make/${enc(id)}/change`, { body: { text } }),
@@ -128,10 +144,17 @@ function buildModel(d: any, param: string, ready: boolean) {
     b.frames.push(f); b.end = f.end;
   }
   const lines: LLine[] = ((m?.lines ?? []) as any[]).map((l, k) => ({ ...l, k }));
+  // how it's made (the server's pick: the person's choice, else what their video needs) and, when they film
+  // themselves, their own take, which then plays the voice's part
+  const route: string = m?.route ?? bd?.grammar?.route ?? "graphics";
+  const film = route === "film";
+  const take: { src: string; secs: number | null; words: number | null; at: string | null } | null = m?.you ?? null;
+  // a storyboard drawn for another route (a drawn board for a video you film) doesn't count as this make's
+  const boardFits = !m?.boardRoute || m.boardRoute === route;
   const scriptChars: number = m?.scriptChars ?? 0;
   const words = lines.reduce((a, l) => a + l.says.split(/\s+/).filter(Boolean).length, 0);
   // your length: the storyboard's when there is one, else the voice's, else about 2.5 words a second
-  const ourSecs: number = m?.board?.secs ?? m?.voice?.secs ?? (words ? words / 2.5 : 0);
+  const ourSecs: number = (boardFits ? m?.board?.secs : null) ?? (film ? take?.secs : m?.voice?.secs) ?? (words ? words / 2.5 : 0);
   const stills: string[] = m?.stills ?? [];
   const still = (i: number) => (m?.stillBase && stills[i] ? `${m.stillBase}${stills[i]}` : null);
   const videos: any[] = m?.videos ?? [];
@@ -139,10 +162,10 @@ function buildModel(d: any, param: string, ready: boolean) {
   const run = (j: Job) => j?.status === "running";
   // out of date, cascading: a newer idea dates the script, a changed script dates the voice, and so on
   const s0 = m?.stale ?? {};
-  const stale = { script: !!s0.script, voice: !!(m?.voice && (s0.voice || s0.script)), board: false, video: false };
-  stale.board = !!(frames.length && (s0.board || stale.voice));
+  const stale = { script: !!s0.script, voice: !film && !!(m?.voice && (s0.voice || s0.script)), board: false, video: false };
+  stale.board = !!(frames.length && boardFits && (s0.board || stale.voice));
   stale.video = !!(videos.length && (s0.video || stale.board));
-  const has = { theirs: !!bd, idea: !!m?.idea, script: lines.length > 0, voice: !!m?.voice, storyboard: frames.length > 0 && stills.length > 0, video: videos.length > 0 };
+  const has = { theirs: !!bd, idea: !!m?.idea, script: lines.length > 0, voice: film ? !!take : !!m?.voice, storyboard: boardFits && frames.length > 0 && stills.length > 0, video: videos.length > 0 };
   const states = (at: StepKey): Record<StepKey, SState> => {
     const o = {} as Record<StepKey, SState>;
     for (const s of STEP_LIST) {
@@ -153,7 +176,7 @@ function buildModel(d: any, param: string, ready: boolean) {
     return o;
   };
   const title: string = m?.script?.title ?? theirs?.title?.split(/[.!?\n]/)[0]?.trim() ?? "A video like theirs";
-  return { param, apiId, ready, m, start, bd, theirs, host, moments, theirSecs, beats, frames, ourBeats, lines, scriptChars, words, ourSecs, stills, still, videos, jobs, stale, has, states, title, running: run };
+  return { param, apiId, ready, m, start, bd, theirs, host, moments, theirSecs, beats, frames, ourBeats, lines, scriptChars, words, ourSecs, stills, still, videos, jobs, stale, has, states, title, running: run, route, film, take };
 }
 
 /** Load the make for this page (after the site view, so the first view load can't wipe it), poll a new video's breakdown, and build the model. */
@@ -226,8 +249,8 @@ export function PlayDot({ src, s = 32, dark, onEnded, label }: { src?: string | 
   const on = !!src && a.cur === src && a.playing;
   return (
     <button type="button" aria-label={`${on ? "Pause" : "Play"}${label ? ` ${label}` : ""}`} disabled={!src} onClick={(e) => { e.stopPropagation(); if (src) playAudio(src, onEnded); }}
-      style={{ width: s, height: s, borderRadius: 99, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: on ? (dark ? C.mint : C.ink) : dark ? C.stone : "#fff", border: on || dark ? "none" : `1px solid ${C.strong}`, opacity: src ? 1 : 0.4 }}>
-      {on ? <Pause size={s * 0.42} weight="fill" color={dark ? C.ink : C.mint} /> : <Play size={s * 0.4} weight="fill" color={C.ink} style={{ marginLeft: 2 }} />}
+      style={{ width: s, height: s, borderRadius: 99, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: on ? (dark ? C.mint : C.forest) : dark ? C.stone : "#fff", border: on || dark ? "none" : `1px solid ${C.strong}`, opacity: src ? 1 : 0.4 }}>
+      {on ? <Pause size={s * 0.42} weight="fill" color={dark ? C.ink : "#fff"} /> : <Play size={s * 0.4} weight="fill" color={C.ink} style={{ marginLeft: 2 }} />}
     </button>
   );
 }

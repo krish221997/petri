@@ -1,12 +1,13 @@
 // Make yours, live: the studio frame every step sits in. Desktop: their video on the left, the step in the
 // middle, Ask Petri on the right (it moves under the step below 1320px, and their video becomes a strip below
 // 1100px). Phone (under 900px): the same pieces stacked, the one primary button stuck to the bottom.
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, CaretLeft, Check, Play } from "@phosphor-icons/react";
-import { Avatar, Frame, Header, Label, MFrame, PetriMark, times, to } from "./kit";
+import { ArrowUp, CaretLeft, Check, Copy, Play } from "@phosphor-icons/react";
+import { Avatar, Btn, Frame, Header, Label, MFrame, PetriMark, Watch, reelOf, times, to } from "./kit";
+import { api } from "./live";
 import { C, tm } from "./Make";
-import { STEP_LIST, bdSrc, enc, type MakeM, type SState, type StepKey } from "./live-MakeKit";
+import { STEP_LIST, bdSrc, enc, stepName, type MakeM, type SState, type StepKey } from "./live-MakeKit";
 
 export const stepHref = (M: MakeM, s: StepKey) => to(`/make/${enc(M.apiId)}/${s}`);
 
@@ -15,7 +16,7 @@ export function StepIcon({ st, n }: { st: SState; n: number }) {
   const s = 20;
   const base: CSSProperties = { width: s, height: s, borderRadius: 99, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
   if (st === "done") return <span style={{ ...base, background: C.forest }}><Check size={11} weight="bold" color="#fff" /></span>;
-  if (st === "now") return <span className="mono" style={{ ...base, background: C.ink, color: C.stone, fontSize: 11 }}>{n}</span>;
+  if (st === "now") return <span className="mono" style={{ ...base, background: C.forest, color: "#fff", fontSize: 11 }}>{n}</span>;
   if (st === "live") return <span style={{ ...base, background: "#E6F0EA" }}><span className="live-dot" style={{ background: C.forest }} /></span>;
   if (st === "update") return <span style={{ ...base, background: C.clayBg, border: "1px solid #E2CDB8" }}><span style={{ width: 7, height: 7, borderRadius: 99, background: C.clay }} /></span>;
   return <span className="mono" style={{ ...base, border: `1px solid ${C.strong}`, color: C.faint, fontSize: 11 }}>{n}</span>;
@@ -31,9 +32,9 @@ function Stepper({ M, at, compact }: { M: MakeM; at: StepKey; compact?: boolean 
             {i > 0 && <div className="flex items-center" style={{ flex: 1, minWidth: compact ? 10 : 18, padding: compact ? "0 4px" : "0 12px" }}><div style={{ height: 1, width: "100%", background: states[STEP_LIST[i - 1].id] === "done" && st !== "todo" ? "#A9C7B5" : C.line }} /></div>}
             <Link to={stepHref(M, s.id)} className="flex items-center gap-2" style={{ position: "relative", fontSize: 14, fontWeight: st === "now" || st === "live" ? 600 : 500, color: st === "todo" ? C.faint : C.ink, whiteSpace: "nowrap", textDecoration: "none", flexShrink: 0 }}>
               <StepIcon st={st} n={i + 1} />
-              {compact ? s.short : s.label}
+              {stepName(s.id, M.film, compact)}
               {st === "update" && <span className="mono" style={{ fontSize: 11, color: C.clay }}>Update</span>}
-              {at === s.id && <span style={{ position: "absolute", left: 0, right: 0, bottom: -1, height: 2, borderRadius: 2, background: C.ink }} />}
+              {at === s.id && <span style={{ position: "absolute", left: 0, right: 0, bottom: -1, height: 2, borderRadius: 2, background: C.forest }} />}
             </Link>
           </Fragment>
         );
@@ -45,21 +46,16 @@ function Stepper({ M, at, compact }: { M: MakeM; at: StepKey; compact?: boolean 
 // ---------------------------------------------------------------- their video
 function TheirCover({ M, w, radius = 12 }: { M: MakeM; w: number; radius?: number }) {
   const t = M.theirs;
-  const [play, setPlay] = useState(false);
+  const [watch, setWatch] = useState(false);
   const [bad, setBad] = useState(false);
   const h = Math.round((w * 16) / 9);
   const poster = !bad && t?.poster ? t.poster : bdSrc(M.moments[0]?.thumb) || null;
-  const canPlay = !!t?.video && /^https?:/.test(t.video);
   return (
     <div style={{ width: w, height: h, borderRadius: radius, overflow: "hidden", position: "relative", background: "#1B1B19", flexShrink: 0 }}>
-      {play && canPlay ? <video src={t!.video!} poster={poster ?? undefined} controls autoPlay playsInline onError={() => setPlay(false)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        : <>
-          {poster && <img src={poster} alt="" onError={() => setBad(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
-          {(canPlay || t?.url) && w >= 120 && (canPlay
-            ? <button type="button" aria-label="Play their video" onClick={() => setPlay(true)} style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 56, height: 56, borderRadius: 99, background: "rgba(11,12,10,.55)", backdropFilter: "blur(6px)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 1px rgba(255,255,255,.25)" }}><Play size={22} weight="fill" color="#fff" style={{ marginLeft: 3 }} /></button>
-            : <a href={t!.url!} target="_blank" rel="noreferrer" aria-label="Watch their video" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 56, height: 56, borderRadius: 99, background: "rgba(11,12,10,.55)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 1px rgba(255,255,255,.25)" }}><Play size={22} weight="fill" color="#fff" style={{ marginLeft: 3 }} /></a>)}
-          {M.theirSecs > 0 && <span className="mono" style={{ position: "absolute", right: 6, bottom: 6, color: "#fff", fontSize: 11, lineHeight: "16px", padding: "0 6px", borderRadius: 6, background: "rgba(11,12,10,.55)" }}>{tm(M.theirSecs)}</span>}
-        </>}
+      {poster && <img src={poster} alt="" onError={() => setBad(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
+      {t && w >= 120 && <button type="button" aria-label="Play their video" onClick={() => setWatch(true)} style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 56, height: 56, borderRadius: 99, background: "rgba(11,12,10,.55)", backdropFilter: "blur(6px)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 1px rgba(255,255,255,.25)" }}><Play size={22} weight="fill" color="#fff" style={{ marginLeft: 3 }} /></button>}
+      {M.theirSecs > 0 && <span className="mono" style={{ position: "absolute", right: 6, bottom: 6, color: "#fff", fontSize: 11, lineHeight: "16px", padding: "0 6px", borderRadius: 6, background: "rgba(11,12,10,.55)" }}>{tm(M.theirSecs)}</span>}
+      {watch && t && <Watch f={reelOf({ ...t, poster: t.poster ?? poster })} onClose={() => setWatch(false)} />}
     </div>
   );
 }
@@ -186,6 +182,40 @@ export function UpdateBanner({ children, cost, action }: { children: ReactNode; 
 
 // ---------------------------------------------------------------- the frames
 export type StudioProps = { M: MakeM; at: StepKey; phone?: boolean; actions?: ReactNode; bottom?: ReactNode; banner?: ReactNode; center: ReactNode; right?: ReactNode; hi?: number | null; onBeat?: (i: number) => void; winW: number };
+type Tool = { id: string; name: string; why: string; command: string; ready: boolean };
+let toolsSeen: Promise<Tool[]> | null = null;
+/** What this Mac still needs to make a video, each with the one command that installs it.
+ *  Draws nothing when everything is there. */
+function Needs({ phone }: { phone?: boolean }) {
+  const [missing, setMissing] = useState<Tool[]>([]);
+  const [copied, setCopied] = useState("");
+  useEffect(() => {
+    toolsSeen ??= api<{ tools: Tool[] }>("/api/tools").then((r) => r.tools).catch(() => []);
+    let live = true;
+    toolsSeen.then((t) => live && setMissing(t.filter((x) => !x.ready)));
+    return () => { live = false; };
+  }, []);
+  if (!missing.length) return null;
+  const copy = (t: Tool) => navigator.clipboard?.writeText(t.command).then(() => { setCopied(t.id); setTimeout(() => setCopied(""), 1600); }).catch(() => {});
+  return (
+    <div style={{ marginTop: phone ? 12 : 20, background: "#fff", border: `1px solid ${C.line}`, borderLeft: "4px solid #B07A52", borderRadius: 16, padding: phone ? "16px 16px" : "20px 24px" }}>
+      <div style={{ fontSize: 17, fontWeight: 600, lineHeight: "24px" }}>Petri makes your video on this Mac. It needs {missing.length === 1 ? missing[0].name : `${missing.length} things`} first.</div>
+      <div style={{ fontSize: 14, lineHeight: "20px", color: C.muted, marginTop: 4 }}>Run {missing.length === 1 ? "this" : "each"} in Terminal from the Petri folder, then open this page again.</div>
+      <div className="flex flex-col" style={{ gap: 12, marginTop: 14 }}>
+        {missing.map((t) => (
+          <div key={t.id} className={phone ? "flex flex-col" : "flex items-center"} style={{ gap: phone ? 8 : 16 }}>
+            <div style={{ width: phone ? undefined : 220, flexShrink: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{t.name}</div>
+              <div style={{ fontSize: 13, lineHeight: "18px", color: C.muted }}>{t.why}</div>
+            </div>
+            <code className="mono min-w-0 flex-1" style={{ fontSize: 12, lineHeight: "18px", background: C.warm, borderRadius: 8, padding: "8px 10px", wordBreak: "break-all" }}>{t.command}</code>
+            <div className="flex-none"><Btn kind="secondary" size="sm" icon={copied === t.id ? <Check size={14} /> : <Copy size={14} />} onClick={() => copy(t)}>{copied === t.id ? "Copied" : "Copy"}</Btn></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 export function Studio(p: StudioProps) {
   return p.phone ? <PhoneStudio {...p} /> : <DeskStudio {...p} />;
 }
@@ -196,6 +226,7 @@ function DeskStudio({ M, at, actions, banner, center, right, hi, onBeat, winW }:
     <Frame nav="make">
       <Header eyebrow={<Link to={to("/make")} style={{ color: "inherit", textDecoration: "none" }}>Make yours{name ? ` · like ${name}'s` : ""}</Link>} title={M.title} actions={actions} style={{ minHeight: 0, flexWrap: mode === 1 ? "wrap" : undefined, rowGap: 12 }} />
       <Stepper M={M} at={at} compact={mode === 1} />
+      <Needs />
       {banner}
       {mode === 1 && <TheirsStrip M={M} hi={hi} onBeat={onBeat} />}
       <div className="flex" style={{ gap: 20, marginTop: mode === 1 ? 16 : 24, alignItems: "flex-start" }}>
@@ -217,13 +248,14 @@ function PhoneStudio({ M, at, bottom, banner, center, right, hi, onBeat }: Studi
       <div style={{ padding: "14px 16px 0" }}>
         <Link to={to("/make")} className="flex items-center gap-1.5" style={{ textDecoration: "none" }}><CaretLeft size={14} color={C.forest} /><span className="t-label" style={{ color: C.forest }}>Make yours · step {i + 1} of 6</span></Link>
         <div className="flex items-end justify-between gap-3" style={{ marginTop: 8 }}>
-          <h1 className="t-title">{STEP_LIST[i].label}</h1>
+          <h1 className="t-title">{stepName(STEP_LIST[i].id, M.film)}</h1>
           <span className="mono clamp1" style={{ fontSize: 11, color: C.faint, paddingBottom: 6, minWidth: 0 }}>{M.title}</span>
         </div>
         <div className="flex" style={{ gap: 4, marginTop: 12 }}>
-          {STEP_LIST.map((s) => <Link key={s.id} to={stepHref(M, s.id)} aria-label={s.label} style={{ flex: 1, height: 20, display: "flex", alignItems: "center" }}><span style={{ width: "100%", height: 4, borderRadius: 4, background: s.id === at ? C.ink : states[s.id] === "update" ? C.clay : states[s.id] === "done" ? C.forest : states[s.id] === "live" ? C.mint : C.line }} /></Link>)}
+          {STEP_LIST.map((s) => <Link key={s.id} to={stepHref(M, s.id)} aria-label={stepName(s.id, M.film)} style={{ flex: 1, height: 20, display: "flex", alignItems: "center" }}><span style={{ width: "100%", height: 4, borderRadius: 4, background: s.id === at ? C.ink : states[s.id] === "update" ? C.clay : states[s.id] === "done" ? C.forest : states[s.id] === "live" ? C.mint : C.line }} /></Link>)}
         </div>
       </div>
+      <div style={{ padding: "0 12px" }}><Needs phone /></div>
       {banner && <div style={{ padding: "0 12px" }}>{banner}</div>}
       <TheirsStrip M={M} hi={hi} onBeat={onBeat} phone />
       <div className="flex flex-col" style={{ gap: 12, padding: "12px 12px 0" }}>{center}{right}</div>

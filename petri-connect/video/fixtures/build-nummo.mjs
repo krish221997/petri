@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");            // petri-connect
 const UCE = path.resolve(ROOT, "..");                 // use-case-engine
-const USER = "usr_jsfnwv4x9x3z";
+const USER = process.env.PETRI_USER || process.argv[2]; // your Petri user id (data/make/<id>/)
+if (!USER) throw new Error("Pass your Petri user id: node fixtures/build-nummo.mjs usr_…");
 const make = JSON.parse(readFileSync(path.join(ROOT, `data/make/${USER}/ig-dd6nic8cr1t.json`), "utf8"));
 const raw = JSON.parse(readFileSync(path.join(HERE, "../work/words.json"), "utf8"));
 const SECS = 107.23;
@@ -131,10 +132,8 @@ const F_DIR = path.join(UCE, "make-test/public/fonts");
 const assets = {
   voice: path.join(ROOT, `data/media/${USER}/ig-dd6nic8cr1t-1798042485085.mp3`),
   music: path.join(UCE, "make-test/public/audio/bed_C_ext.wav"),
-  screens: [
-    "/Users/krishparekh/Desktop/ideas/nummo-launch/public/v33/cap/us_today_v3.png",
-    "/Users/krishparekh/Desktop/Nummo App Store screenshots/01-today.jpg",
-  ],
+  // two app screens of your own: NUMMO_SCREENS="a.png,b.jpg"
+  screens: (process.env.NUMMO_SCREENS ?? "").split(",").filter(Boolean),
   fonts: [
     { family: "Geist", weight: "300", style: "normal", file: path.join(F_DIR, "Geist_300Light.ttf") },
     { family: "Geist", weight: "400", style: "normal", file: path.join(F_DIR, "Geist_400Regular.ttf") },

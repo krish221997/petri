@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarBlank, CaretDown, Check, Copy, LinkSimple } from "@phosphor-icons/react";
-import { Ascii, Avatar, Btn, D, Dot, Frame, Header, KindChip, Label, MFrame, PLogo, PLATFORM_NAME, PROTO, Stage, creatorOf, k, mmss, still, times, to, useD } from "./kit";
+import { Avatar, Btn, D, Dot, Frame, Header, Label, MFrame, PLogo, PLATFORM_NAME, PROTO, Stage, creatorOf, k, mmss, still, times, to, useD } from "./kit";
 import { authorizeUrl, resultsApi } from "./live";
 
 const F = D.finds;
@@ -27,9 +27,9 @@ const pct = (a: number, b: number) => `${((a / b) * 100).toFixed(1)}%`;
 const BEST = VIDS[0];
 const BT = tot(BEST);
 const share = BT.signups / T.signups; // 186 / 244
-const madeLike = (v: Vid) => { const c = creatorOf(v.like); const b = (F.breakout as any[]).find((x) => x.key === v.like); return { c, over: b?.over as number | undefined }; };
+const madeLike = (v: Vid) => { const c = creatorOf(v.like); const b = ((F?.breakout ?? []) as any[]).find((x) => x.key === v.like); return { c, over: b?.over as number | undefined }; };
 
-const STRAND = ["#9BE3BF", "rgba(247,247,242,.46)", "rgba(247,247,242,.24)"];
+const STRAND = ["var(--sGood)", "rgba(247,247,242,.46)", "rgba(247,247,242,.24)"];
 const RIBBON = ["rgba(155,227,191,.42)", "rgba(247,247,242,.16)", "rgba(247,247,242,.09)"];
 
 // ---------------------------------------------------------------- the flow (a funnel that pours)
@@ -92,25 +92,25 @@ function FunnelStage() {
   return (
     <Stage style={{ flex: 1, minWidth: 0, height: 400, padding: 28 }}>
       <div className="flex items-center justify-between">
-        <span className="t-label" style={{ color: "#A8A69E" }}>Since you posted · {VIDS.length} videos</span>
+        <span className="t-label" style={{ color: "var(--sMuted)" }}>Since you posted · {VIDS.length} videos</span>
         <div className="flex items-center gap-4">
-          {VIDS.map((v, i) => <span key={v.id} className="flex items-center gap-1.5 t-small" style={{ color: i ? "#A8A69E" : "#F7F7F2" }}><span style={{ width: 8, height: 8, borderRadius: 2, background: STRAND[i] }} />{v.short}</span>)}
+          {VIDS.map((v, i) => <span key={v.id} className="flex items-center gap-1.5 t-small" style={{ color: i ? "var(--sMuted)" : "#F7F7F2" }}><span style={{ width: 8, height: 8, borderRadius: 2, background: STRAND[i] }} />{v.short}</span>)}
         </div>
       </div>
       <div style={{ position: "relative", height: 104, marginTop: 18 }}>
         {STEPS.map((s, i) => (
           <div key={s.label} style={{ position: "absolute", left: at[i], top: 0, width: i === 2 ? W - at[i] : at[1] - 16 }}>
-            <div className="flex items-center gap-2"><Logos ps={s.apps} s={14} white /><span className="t-small" style={{ color: "#A8A69E" }}>{s.label}</span></div>
-            <div className="t-big" style={{ marginTop: 10, color: i === 2 ? "#9BE3BF" : "#F7F7F2" }}>{s.n}</div>
-            <div className="t-small clamp1" style={{ color: "#A8A69E", marginTop: 2 }}>{s.sub}</div>
+            <div className="flex items-center gap-2"><Logos ps={s.apps} s={14} white /><span className="t-small" style={{ color: "var(--sMuted)" }}>{s.label}</span></div>
+            <div className="t-big" style={{ marginTop: 10, color: i === 2 ? "var(--sGood)" : "#F7F7F2" }}>{s.n}</div>
+            <div className="t-small clamp1" style={{ color: "var(--sMuted)", marginTop: 2 }}>{s.sub}</div>
           </div>
         ))}
       </div>
       <div style={{ position: "relative", marginTop: 8 }}>
         <Flow w={W} h={196} sizes={[192, 80, 40]} at={at} />
         <div style={{ position: "absolute", left: at[2] + 22, top: 98 - 26, whiteSpace: "nowrap" }}>
-          <div className="flex items-baseline gap-2"><span className="mono" style={{ fontSize: 15, color: "#9BE3BF" }}>{BT.signups}</span><span className="t-small" style={{ color: "#A8A69E" }}>{BEST.short}</span></div>
-          <div className="flex items-baseline gap-2" style={{ marginTop: 8 }}><span className="mono" style={{ fontSize: 15, color: "#F7F7F2" }}>{T.signups - BT.signups}</span><span className="t-small" style={{ color: "#A8A69E" }}>the other two</span></div>
+          <div className="flex items-baseline gap-2"><span className="mono" style={{ fontSize: 15, color: "var(--sGood)" }}>{BT.signups}</span><span className="t-small" style={{ color: "var(--sMuted)" }}>{BEST.short}</span></div>
+          <div className="flex items-baseline gap-2" style={{ marginTop: 8 }}><span className="mono" style={{ fontSize: 15, color: "#F7F7F2" }}>{T.signups - BT.signups}</span><span className="t-small" style={{ color: "var(--sMuted)" }}>the other two</span></div>
         </div>
       </div>
     </Stage>
@@ -122,7 +122,7 @@ function PlayingCover({ src, w, live = 0.62 }: { src: string; w: number; live?: 
   return (
     <div style={{ width: w, height: h, borderRadius: 12, overflow: "hidden", position: "relative", flexShrink: 0, background: "#F7F7F2", border: "1px solid #E6E4DE" }}>
       <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, background: "rgba(11,12,10,.12)" }}><div style={{ width: `${live * 100}%`, height: "100%", background: "#0B0C0A" }} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, background: "rgba(11,12,10,.12)" }}><div style={{ width: `${live * 100}%`, height: "100%", background: "#447D5D" }} /></div>
     </div>
   );
 }
@@ -134,7 +134,7 @@ function MadeLike({ v, size = 20 }: { v: Vid; size?: number }) {
       <Avatar src={c?.pic} s={size} name={c?.name} />
       <div className="min-w-0">
         <div className="clamp1" style={{ fontSize: 13, fontWeight: 600, lineHeight: "18px" }}>{c?.name}</div>
-        <div className="flex items-center gap-1.5"><KindChip kind="breakout" size="sm" style={{ fontSize: 10, padding: "0 6px", lineHeight: "15px" }} /><span className="mono" style={{ fontSize: 11, color: "#57564F" }}>{times(over)} their average</span></div>
+        {over != null && <div className="mono clamp1" style={{ fontSize: 11, lineHeight: "15px", color: "#57564F" }}>{times(over)} their average</div>}
       </div>
     </div>
   );
@@ -257,7 +257,6 @@ export function ResultsEmpty() {
     <Frame nav="results">
       <Header eyebrow="Your finds" title="Results" lead="Views, link clicks and sign-ups for every video you post" />
       <div className="card" style={{ position: "relative", overflow: "hidden", marginTop: 24, minHeight: 600, padding: "56px 56px 40px" }}>
-        <Ascii name="star" tone="ink" size={600} opacity={0.11} style={{ right: -110, top: -70 }} />
         <div style={{ position: "relative", maxWidth: 680 }}>
           <div className="t-big">Your first results land here after you post.</div>
           <div className="flex items-stretch" style={{ gap: 10, marginTop: 36 }}>
@@ -295,15 +294,15 @@ export function MResults() {
       </div>
       <div style={{ padding: "16px 16px 0" }}>
         <Stage style={{ padding: "20px 18px", height: 354 }}>
-          <div className="t-label" style={{ color: "#A8A69E" }}>Since you posted · {VIDS.length} videos</div>
+          <div className="t-label" style={{ color: "var(--sMuted)" }}>Since you posted · {VIDS.length} videos</div>
           <div className="flex" style={{ marginTop: 14, gap: 16 }}>
             <div style={{ width: 124, flexShrink: 0 }}><Flow w={124} h={232} vertical sizes={[120, 58, 30]} at={at} /></div>
             <div className="min-w-0 flex-1" style={{ position: "relative", height: 290 }}>
               {STEPS.map((s, i) => (
                 <div key={s.label} style={{ position: "absolute", left: 0, right: 0, top: at[i] - 4 }}>
-                  <div className="flex items-center gap-1.5"><Logos ps={s.apps} s={12} white /><span className="t-small" style={{ color: "#A8A69E" }}>{s.label}</span></div>
-                  <div className="serif" style={{ fontSize: 24, lineHeight: "30px", marginTop: 4, color: i === 2 ? "#9BE3BF" : "#F7F7F2" }}>{s.n}</div>
-                  <div className="clamp1" style={{ fontSize: 12, lineHeight: "16px", color: "#A8A69E" }}>{s.sub}</div>
+                  <div className="flex items-center gap-1.5"><Logos ps={s.apps} s={12} white /><span className="t-small" style={{ color: "var(--sMuted)" }}>{s.label}</span></div>
+                  <div className="serif" style={{ fontSize: 24, lineHeight: "30px", marginTop: 4, color: i === 2 ? "var(--sGood)" : "#F7F7F2" }}>{s.n}</div>
+                  <div className="clamp1" style={{ fontSize: 12, lineHeight: "16px", color: "var(--sMuted)" }}>{s.sub}</div>
                 </div>
               ))}
             </div>
@@ -434,9 +433,8 @@ function LiveEmpty({ d }: { d: Res }) {
   const step = useNextStep(d);
   return (
     <div className="card" style={{ position: "relative", overflow: "hidden", marginTop: 24, minHeight: 560, padding: "clamp(28px, 4vw, 56px)", display: "flex", flexDirection: "column" }}>
-      <Ascii name="star" tone="ink" size={600} opacity={0.11} style={{ right: -230, top: -70 }} />
-      <div style={{ position: "relative", maxWidth: 780 }}>
-        <div className="t-big">Your first results land here after you post.</div>
+      <div style={{ position: "relative" }}>
+        <div className="t-big" style={{ maxWidth: 780 }}>Your first results land here after you post.</div>
         <div className="grid items-stretch" style={{ gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)", gap: 10, marginTop: 36 }}>
           {needs(d).flatMap((x, i) => [...(i > 0 ? [<span key={`a${i}`} className="flex items-center faint" style={{ fontSize: 18 }}>→</span>] : []), <Need key={x.label} {...x} />])}
         </div>
@@ -455,7 +453,7 @@ function DarkSpark({ v, w = 160, h = 28 }: { v: number[]; w?: number; h?: number
   if (v.length < 2) return null;
   const max = Math.max(...v, 1); const step = w / (v.length - 1);
   const line = v.map((x, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)} ${(h - 3 - (x / max) * (h - 6)).toFixed(1)}`).join(" ");
-  return <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ display: "block", maxWidth: w }}><path d={line} fill="none" stroke="#9BE3BF" strokeWidth={1.5} vectorEffect="non-scaling-stroke" /></svg>;
+  return <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ display: "block", maxWidth: w }}><path d={line} fill="none" stroke="var(--sGood)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" /></svg>;
 }
 
 /** Views → link clicks → sign-ups, each from its own app, or what that part needs. */
@@ -469,13 +467,13 @@ function LiveFunnel({ d, phone }: { d: Res; phone?: boolean }) {
   ];
   return (
     <Stage style={{ padding: phone ? "20px 18px" : 28 }}>
-      <span className="t-label" style={{ color: "#A8A69E" }}>From your own apps</span>
+      <span className="t-label" style={{ color: "var(--sMuted)" }}>From your own apps</span>
       <div className="grid" style={{ gridTemplateColumns: phone ? "1fr" : "repeat(3, minmax(0, 1fr))", gap: phone ? 18 : 24, marginTop: 18 }}>
         {cols.map((c, i) => (
           <div key={c.label} className="min-w-0" style={{ borderTop: phone && i ? "1px solid rgba(247,247,242,.14)" : "none", paddingTop: phone && i ? 16 : 0 }}>
-            <div className="flex items-center gap-2"><Logos ps={c.apps} s={14} white /><span className="t-small" style={{ color: "#A8A69E" }}>{c.label}</span></div>
-            <div className={phone ? "serif" : "t-big"} style={{ marginTop: 10, color: c.n == null ? "rgba(247,247,242,.3)" : i === 2 ? "#9BE3BF" : "#F7F7F2", fontSize: phone ? 28 : undefined, lineHeight: phone ? "34px" : undefined }}>{c.n == null ? "–" : c.n.toLocaleString("en-US")}</div>
-            <div className="t-small clamp1" style={{ color: "#A8A69E", marginTop: 2 }}>{c.sub}</div>
+            <div className="flex items-center gap-2"><Logos ps={c.apps} s={14} white /><span className="t-small" style={{ color: "var(--sMuted)" }}>{c.label}</span></div>
+            <div className={phone ? "serif" : "t-big"} style={{ marginTop: 10, color: c.n == null ? "rgba(247,247,242,.3)" : i === 2 ? "var(--sGood)" : "#F7F7F2", fontSize: phone ? 28 : undefined, lineHeight: phone ? "34px" : undefined }}>{c.n == null ? "–" : c.n.toLocaleString("en-US")}</div>
+            <div className="t-small clamp1" style={{ color: "var(--sMuted)", marginTop: 2 }}>{c.sub}</div>
             {c.spark.length > 1 && <div style={{ marginTop: 12 }}><DarkSpark v={c.spark} /></div>}
           </div>
         ))}
@@ -575,7 +573,6 @@ function AskedCard({ d }: { d: Res }) {
 function Loading({ phone }: { phone?: boolean }) {
   return (
     <div className={phone ? "" : "card"} style={{ position: "relative", overflow: "hidden", marginTop: phone ? 16 : 24, minHeight: phone ? 360 : 520, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <Ascii name="star" tone="ink" size={phone ? 300 : 460} opacity={0.08} style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }} />
       <div className="serif" style={{ position: "relative", fontSize: phone ? 22 : 26, color: "#57564F" }}>Reading your apps…</div>
     </div>
   );
@@ -595,7 +592,6 @@ function NoSite({ phone }: { phone?: boolean }) {
   const nav = useNavigate();
   return (
     <div style={{ position: "relative", overflow: "hidden", marginTop: phone ? 0 : 24, minHeight: phone ? 440 : 520, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24 }}>
-      <Ascii name="star" tone="ink" size={phone ? 300 : 460} opacity={0.1} style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }} />
       <div style={{ position: "relative" }}>
         <div className="serif" style={{ fontSize: phone ? 28 : 36, lineHeight: 1.15 }}>Add your site first</div>
         <div style={{ marginTop: 20, display: "inline-flex" }}><Btn arrow onClick={() => nav(to("/"))}>Add your site</Btn></div>
@@ -650,7 +646,6 @@ export function MResultsLive() {
         {!D.loaded ? <Loading phone /> : !D.host ? <NoSite phone /> : !d ? (S.error ? <div style={{ padding: "0 16px" }}><Trouble error={S.error} phone /></div> : <Loading phone />) : !filled ? (
           <div style={{ padding: "16px 16px 24px" }}>
             <div className="card" style={{ position: "relative", overflow: "hidden", padding: 20 }}>
-              <Ascii name="star" tone="ink" size={360} opacity={0.1} style={{ right: -120, top: -60 }} />
               <div style={{ position: "relative" }}>
                 <div className="t-big">Your first results land here after you post.</div>
                 <div className="flex flex-col" style={{ gap: 8, marginTop: 20 }}>{needs(d).map((x) => <Need key={x.label} {...x} row />)}</div>

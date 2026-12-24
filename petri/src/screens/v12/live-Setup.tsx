@@ -2,16 +2,16 @@
 // Searching (/searching), each reading the person's own data from /api/view (kit's D, read inside
 // render). Every topic edit saves through saveBrief, every plan change re-quotes, the wall follows the
 // running job. The Paper boards keep their own files (Setup*.tsx) and the snapshot.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowSquareOut, CalendarBlank, CaretDown, Check, Globe, PencilSimple, Plus, Sparkle, Star, Translate, Trash, UsersThree, X } from "@phosphor-icons/react";
-import { Ascii, Avatar, Browser, Btn, Chip, Cover, D, Find, Frame, Header, KindBars, KindChip, Kind, Label, MFrame, PLogo, Pick, PROTO, SiteBadge, Stage, feed, findsList, k, times, to, useD, useNarrow } from "./kit";
+import { Avatar, Browser, Btn, Chip, Cover, D, Find, Frame, Header, Kind, Label, MFrame, PLogo, Pick, PROTO, SiteBadge, Stage, findsList, k, times, to, useD, useNarrow } from "./kit";
 import { api, authorizeUrl, chooseSite, lastRead, quoteMore, quoteSearch, readSite, saveBrief, searchMore, startSearch, stopSearch, suggestTopic, useLive } from "./live";
 import { findsLine } from "./SetupSearching";
 import { APP_NAME, AddWord, BOX_N, BOX_NAME, BoxN, Box, KindCount, PageShot, PageTile, SetupCSS, Tick, Toggle, Word, creditsAt } from "./Setup";
-import { EXAMPLE } from "./SetupSearch";
 import type { LiveRoute } from "./app-routes";
+import { useBoxW } from "./live-MakeKit";
 import WORLD from "../../lib/countries.json";
 
 // ---------------------------------------------------------------- small helpers
@@ -43,18 +43,6 @@ function useWidth() {
   useEffect(() => { const f = () => setW(window.innerWidth); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   return w;
 }
-/** The width of a box, for drawings that need pixels (the rule charts). */
-function useBoxWidth<T extends HTMLElement>(fallback: number) {
-  const ref = useRef<T>(null);
-  const [w, setW] = useState(fallback);
-  useEffect(() => {
-    if (!ref.current) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(80, Math.floor(e.contentRect.width))));
-    ro.observe(ref.current);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w] as const;
-}
 /** Which apps the person's One grant reaches (unknown until /api/me answers: then nothing is flagged). */
 function useApps() {
   useD();
@@ -73,7 +61,7 @@ function LiveCSS() {
 .v12 .su-add:hover { border-color: #447D5D !important; color: #2F5E45 !important; }
 .v12 .su-item:hover { background: #F7F7F2; }
 .v12 .su-ghost:hover { background: #F0EFEA; }
-.v12 .su-scanline { position: absolute; left: 0; right: 0; height: 2px; background: #9BE3BF; box-shadow: 0 0 14px 4px rgba(155,227,191,.55); animation: v12-scan 2.6s ease-in-out infinite alternate; }
+.v12 .su-scanline { position: absolute; left: 0; right: 0; height: 2px; background: var(--sGood); box-shadow: 0 0 14px 4px rgba(155,227,191,.55); animation: v12-scan 2.6s ease-in-out infinite alternate; }
 .v12 input.su-input { outline: none; }
 `}</style>
   );
@@ -230,12 +218,12 @@ function useTopics(commit: (fn: (b: any) => void) => void) {
 type Ops = ReturnType<typeof useTopics>;
 
 // ================================================================ the plan and its live quote
-type Plan = { apps: string[]; languages: string[]; windowDays: number; videos: number; creators: number; finds: string[]; sizes: string[]; capUsd: number };
+type Plan = { apps: string[]; languages: string[]; windowDays: number; videos: number; creators: number; sizes: string[]; capUsd: number };
 function usePlan(brief: any) {
   useD();
   const fromSaved = (): Plan => {
     const p = D.search?.plan;
-    return { apps: p?.apps ?? ["youtube", "instagram", "tiktok"], languages: p?.languages?.length ? p.languages : [brief?.language ?? "en"], windowDays: p?.windowDays ?? 90, videos: p?.videos ?? 300, creators: p?.creators ?? 40, finds: p?.finds ?? ["breakout", "steady", "rising", "mostViewed"], sizes: p?.sizes ?? ["small", "growing"], capUsd: p?.capUsd ?? 5 };
+    return { apps: p?.apps ?? ["youtube", "instagram", "tiktok"], languages: p?.languages?.length ? p.languages : [brief?.language ?? "en"], windowDays: p?.windowDays ?? 90, videos: p?.videos ?? 300, creators: p?.creators ?? 40, sizes: p?.sizes ?? ["small", "growing"], capUsd: p?.capUsd ?? 5 };
   };
   const [plan, setPlan] = useState<Plan>(fromSaved);
   useEffect(() => { setPlan(fromSaved()); }, [D.host, D.loaded]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -535,36 +523,6 @@ function Topics({ brief, ops, phone }: { brief: any; ops: Ops; phone?: boolean }
   );
 }
 
-// ---------------------------------------------------------------- what counts
-const COUNT_KINDS: { kind: Kind; key: string }[] = [{ kind: "breakout", key: "breakout" }, { kind: "steady", key: "steady" }, { kind: "rising", key: "rising" }, { kind: "most", key: "mostViewed" }];
-function ruleOf(kind: Kind) {
-  const r = D.finds?.rules ?? { steadyShare: 0.8, window: 10, risingBy: 1.5 };
-  const over = D.search?.rule?.over ?? 5;
-  return kind === "breakout" ? `${over}× their average or more` : kind === "steady" ? `${Math.round(r.steadyShare * r.window)} of ${r.window} above half their average` : kind === "rising" ? `Last ${r.window} at ${r.risingBy}× the ${r.window} before` : "Biggest on your topics";
-}
-/** A real creator whose posts show the rule: this site's own finds, else the ones Petri's showcase search found. */
-function exampleOf(kind: Kind, all: Find[]): { f: Find; n: number } {
-  const own = kind === "rising" ? all.find((f) => f.kind === "rising" && f.hist.length >= 20) : kind === "most" ? all.find((f) => f.kind === "most" && f.views != null && f.views === Math.max(...f.hist)) : all.find((f) => f.kind === kind && f.hist.length >= 10);
-  return own ? { f: own, n: kind === "rising" ? 20 : 10 } : EXAMPLE[kind];
-}
-function CountTile({ kind, keyName, P, all }: { kind: Kind; keyName: string; P: PlanState; all: Find[] }) {
-  const [ref, w] = useBoxWidth<HTMLDivElement>(200);
-  const on = P.plan.finds.includes(keyName);
-  const ex = exampleOf(kind, all);
-  const flip = () => { const f = P.plan.finds; const next = on ? f.filter((x) => x !== keyName) : [...f, keyName]; if (next.length) P.set({ finds: COUNT_KINDS.map((c) => c.key).filter((x) => next.includes(x)) }); };
-  return (
-    <div style={{ border: "1px solid #E6E4DE", borderRadius: 12, padding: 14, opacity: on ? 1 : 0.55 }}>
-      <div className="flex items-center justify-between"><KindChip kind={kind} size="sm" /><Toggle on={on} size="sm" onClick={flip} label={`Count ${kind}`} /></div>
-      <div ref={ref} style={{ marginTop: 14 }}>{ex && <KindBars f={ex.f} n={ex.n} w={w} h={34} />}</div>
-      <div className="mono" style={{ fontSize: 11, lineHeight: "15px", color: "#57564F", marginTop: 10 }}>{ruleOf(kind)}</div>
-    </div>
-  );
-}
-function Counts({ P, cols }: { P: PlanState; cols: number }) {
-  const all = useMemo(() => (D.live ? findsList() : []), [D.finds]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: cols === 2 ? 8 : 12 }}>{COUNT_KINDS.map((c) => <CountTile key={c.kind} kind={c.kind} keyName={c.key} P={P} all={all} />)}</div>;
-}
-
 // ---------------------------------------------------------------- this search (the quote)
 function Dots({ per, apps, cols = 30, s = 6.6, g = 4 }: { per: any; apps: string[]; cols?: number; s?: number; g?: number }) {
   const total = apps.reduce((t, a) => t + (per?.[a]?.videos ?? 0), 0);
@@ -711,7 +669,6 @@ function NoBrief({ phone }: { phone?: boolean }) {
   const reading = D.status?.read === "running";
   return (
     <div style={{ position: "relative", overflow: "hidden", minHeight: phone ? 420 : 480, borderRadius: phone ? 0 : 24, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24 }}>
-      <Ascii name="magnifier" tone="ink" size={phone ? 300 : 420} opacity={0.1} style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }} />
       <div style={{ position: "relative" }}>
         <div className="serif" style={{ fontSize: phone ? 28 : 34, lineHeight: 1.15 }}>{reading ? "Reading your site" : "Read your site first"}</div>
         <div style={{ marginTop: 20, display: "inline-flex" }}><Btn arrow onClick={() => nav(to("/read"))}>{reading ? "Watch the read" : "Read your site"}</Btn></div>
@@ -748,9 +705,6 @@ function SearchDesk() {
       <SetupCSS /><LiveCSS />
       {head}
       <div className="flex" style={{ gap: 24, marginTop: 20, alignItems: "flex-start" }}>{left}{side && summary}</div>
-      <Section label="What counts" right={<span className="t-tiny faint">read from each creator's last 30 posts</span>} style={{ marginTop: 16 }}>
-        <Counts P={S.P} cols={vw - 328 >= 900 ? 4 : 2} />
-      </Section>
     </Frame>
   );
 }
@@ -776,7 +730,6 @@ function SearchPhone() {
           <Section label="Topics" right={<span className="t-tiny faint flex items-center gap-1">{topicsOn} on · <Star size={10} weight="fill" color="#447D5D" />leads</span>} style={{ padding: 16 }}>
             <Topics brief={S.E.brief} ops={S.ops} phone />
           </Section>
-          <Section label="What counts" style={{ padding: 16 }}><Counts P={S.P} cols={2} /></Section>
         </div>
       )}
     </MFrame>
@@ -787,7 +740,7 @@ function SearchPage() { useLive(); return <Pick d={() => <SearchDesk />} m={() =
 
 // ================================================================ /searching: the live wall, then the payoff
 type Tile = { id: string; platform: string; poster: string | null; views: number | null; name: string; kept: boolean; why: string | null; over?: number | null; kind?: Kind | null; measuring?: boolean };
-type LaneV = { app: string; status: string; detail?: string | null; found: number; onTopic: number; measured: number; toMeasure: number; usd: number; error: string | null; fix: string | null; note: string | null; finds: number; byKind: Record<string, number>; tiles: Tile[] };
+type LaneV = { app: string; status: string; detail?: string | null; found: number; onTopic: number; measured: number; toMeasure: number; usd: number; error: string | null; fix: string | null; note: string | null; breakouts: number; tiles: Tile[] };
 const sum = (ls: LaneV[], f: (l: LaneV) => number) => ls.reduce((t, l) => t + (f(l) || 0), 0);
 const troubled = (l: LaneV) => ["failed", "skipped", "stopped", "not connected"].includes(l.status);
 
@@ -798,24 +751,22 @@ function useSearchView() {
   const running = D.status?.search === "running";
   const P = running ? job?.progress ?? null : null;
   const failedJob = !running && job?.status === "failed" ? job : null;
-  const byVideo = useMemo(() => { const m = new Map<string, Kind>(); if (D.live) for (const f of feed()) if (f.videoId) m.set(f.videoId, f.kind); return m; }, [D.videos]); // eslint-disable-line react-hooks/exhaustive-deps
   let lanes: LaneV[] = [];
   if (running && P) {
     lanes = Object.entries(P.lanes ?? {}).filter(([, l]: any) => l.status !== "off").map(([app, l]: any) => ({
       app, status: l.status, detail: l.detail, found: l.found ?? 0, onTopic: l.onTopic ?? 0, measured: l.measured ?? 0, toMeasure: l.toMeasure ?? 0, usd: l.usd ?? 0,
-      error: l.error ?? null, fix: l.fix ?? null, note: l.status === "skipped" || l.status === "stopped" ? l.detail ?? null : null, finds: 0, byKind: {},
+      error: l.error ?? null, fix: l.fix ?? null, note: l.status === "skipped" || l.status === "stopped" ? l.detail ?? null : null, breakouts: 0,
       tiles: ((l.recent ?? []) as any[]).map((r) => ({ ...r, measuring: r.kept && l.status === "measuring" })).reverse(),
     }));
   } else if (!running && D.search) {
-    const F = D.finds ?? {};
+    const B = (D.finds?.breakout ?? []) as any[];
     lanes = Object.entries(D.search.apps ?? {}).filter(([, a]: any) => a.status && a.status !== "off").map(([app, a]: any) => {
-      const byKind: Record<string, number> = { breakout: 0, steady: 0, rising: 0 };
-      for (const kd of ["breakout", "steady", "rising"]) byKind[kd] = ((F[kd] ?? []) as any[]).filter((x) => x.platform === app).length;
-      const kept: Tile[] = ((D.videos ?? []) as any[]).filter((v) => v.platform === app && v.poster).map((v) => ({ id: v.id, platform: app, poster: v.poster, views: v.views, name: v.name, kept: true, why: null, over: v.over, kind: byVideo.get(v.id) ?? null }));
+      // the covers kept are the breakouts: Petri shows nothing else it measured
+      const kept: Tile[] = ((D.videos ?? []) as any[]).filter((v) => v.platform === app && v.poster && v.status === "breakout").map((v) => ({ id: v.id, platform: app, poster: v.poster, views: v.views, name: v.name, kept: true, why: null, over: v.over, kind: "breakout" }));
       const out: Tile[] = ((D.search.dropped ?? []) as any[]).filter((d) => d.platform === app).map((d, i) => ({ id: `out-${app}-${i}`, platform: app, poster: null, views: d.views, name: d.name, kept: false, why: d.why }));
       const tiles: Tile[] = []; let i = 0, j = 0;
       while (i < kept.length || j < out.length) { if (i < kept.length) tiles.push(kept[i++]); if (i < kept.length) tiles.push(kept[i++]); if (j < out.length) tiles.push(out[j++]); }
-      return { app, status: a.status, found: a.found ?? 0, onTopic: a.onTopic ?? 0, measured: a.measured ?? 0, toMeasure: a.measured ?? 0, usd: a.usd ?? 0, error: a.error ?? null, fix: a.fix ?? null, note: a.note ?? null, finds: byKind.breakout + byKind.steady + byKind.rising, byKind, tiles };
+      return { app, status: a.status, found: a.found ?? 0, onTopic: a.onTopic ?? 0, measured: a.measured ?? 0, toMeasure: a.measured ?? 0, usd: a.usd ?? 0, error: a.error ?? null, fix: a.fix ?? null, note: a.note ?? null, breakouts: B.filter((x) => x.platform === app).length, tiles };
     });
   }
   lanes.sort((a, b) => APPS.indexOf(a.app as any) - APPS.indexOf(b.app as any));
@@ -843,50 +794,40 @@ function LaneFix({ l, dark, size = "sm" }: { l: LaneV; dark?: boolean; size?: "s
   let el: ReactNode = null;
   if (l.fix === "connect" || l.fix === "reconnect" || l.status === "not connected") el = <Btn kind="secondary" dark={dark} size={size} onClick={() => location.assign(authorizeUrl(back))}>{l.fix === "reconnect" ? `Reconnect ${owner}` : `Connect ${owner}`}</Btn>;
   else if (retryTikTok && price != null) el = <Btn kind="secondary" dark={dark} size={size} cost={money(price)} onClick={async () => { setBusy(true); setErr(null); try { await searchMore({ add: ["tiktok"] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }}>{busy ? "Starting" : "Retry TikTok"}</Btn>;
-  else if (l.fix === "apify") el = <a href="https://console.apify.com/billing" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5" style={{ fontSize: 13, fontWeight: 500, color: dark ? "#9BE3BF" : "#447D5D", textDecoration: "none" }}>Top up Apify<ArrowSquareOut size={13} /></a>;
-  else if (l.fix === "wait") el = <span className="t-small" style={{ color: dark ? "#A8A69E" : "#57564F" }}>Try again tomorrow</span>;
-  else if (l.fix === "credits") el = <span className="t-small" style={{ color: dark ? "#A8A69E" : "#57564F" }}>Add {owner} credits, then search again</span>;
+  else if (l.fix === "apify") el = <a href="https://console.apify.com/billing" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5" style={{ fontSize: 13, fontWeight: 500, color: dark ? "var(--sGood)" : "#447D5D", textDecoration: "none" }}>Top up Apify<ArrowSquareOut size={13} /></a>;
+  else if (l.fix === "wait") el = <span className="t-small" style={{ color: dark ? "var(--sMuted)" : "#57564F" }}>Try again tomorrow</span>;
+  else if (l.fix === "credits") el = <span className="t-small" style={{ color: dark ? "var(--sMuted)" : "#57564F" }}>Add {owner} credits, then search again</span>;
   else if (l.fix === "limit") el = <Btn kind="secondary" dark={dark} size={size} onClick={() => nav(to("/search"))}>Raise your limit</Btn>;
   else el = <Btn kind="secondary" dark={dark} size={size} onClick={() => nav(to("/search"))}>Search again</Btn>;
   return <span className="inline-flex flex-wrap items-center gap-2">{el}{err && <span className="t-small" style={{ color: dark ? "#F7F7F2" : "#B42318" }}>{err}</span>}</span>;
 }
 
 function KeptTile({ t, w }: { t: Tile; w: number }) {
-  const isFind = t.kind === "breakout" || t.kind === "steady" || t.kind === "rising";
-  const asFind = { kind: (t.kind ?? "most") as Kind, platform: t.platform, poster: t.poster, views: t.views, hist: [], id: t.id, name: t.name, handle: "", line: "", short: "" } as Find;
+  const isFind = t.kind === "breakout";
+  const asFind = { kind: "breakout" as Kind, platform: t.platform, poster: t.poster, views: t.views, hist: [], id: t.id, name: t.name, handle: "", line: "", short: "" } as Find;
   return (
     <div style={{ flexShrink: 0 }}>
       <div style={{ position: "relative" }}>
-        <Cover f={asFind} w={w} chip={isFind} views={false} style={t.measuring ? { outline: "1.5px dashed #9BE3BF", outlineOffset: 2 } : undefined} />
+        <Cover f={asFind} w={w} chip={false} views={false} style={t.measuring ? { outline: "1.5px dashed var(--sGood)", outlineOffset: 2 } : undefined} />
         <div style={{ position: "absolute", left: 6, right: 6, bottom: 6 }}>
-          {t.measuring ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" style={{ height: 20, padding: "0 7px", borderRadius: 6, fontSize: 11, fontWeight: 500, background: "rgba(11,12,10,.72)", color: "#9BE3BF" }}><span className="live-dot" style={{ width: 6, height: 6 }} />Measuring</span>
+          {t.measuring ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" style={{ height: 20, padding: "0 7px", borderRadius: 6, fontSize: 11, fontWeight: 500, background: "rgba(11,12,10,.72)", color: "var(--sGood)" }}><span className="live-dot" style={{ width: 6, height: 6 }} />Measuring</span>
             : t.over != null ? <span className="mono inline-flex items-center whitespace-nowrap" style={{ height: 20, padding: "0 7px", borderRadius: 6, fontSize: 11, background: isFind ? "#F7F7F2" : "rgba(11,12,10,.66)", color: isFind ? "#0B0C0A" : "#F7F7F2" }}>{times(t.over)}{w >= 90 ? " avg" : ""}</span> : null}
         </div>
       </div>
-      <div className="mono clamp1" style={{ width: w, fontSize: 11, lineHeight: "14px", color: "#A8A69E", marginTop: 6 }}>{k(t.views)} views</div>
-    </div>
-  );
-}
-function OutTile({ t, w }: { t: Tile; w: number }) {
-  return (
-    <div style={{ flexShrink: 0, width: w }}>
-      <div style={{ width: w, height: Math.round((w * 16) / 9), borderRadius: 12, border: "1px dashed rgba(247,247,242,.16)", background: "rgba(247,247,242,.03)", padding: 8, display: "flex", flexDirection: "column", opacity: 0.85 }}>
-        <span style={{ opacity: 0.4, display: "inline-flex" }}><PLogo p={t.platform} s={13} white /></span>
-        <div className="clamp2" style={{ fontSize: 12, lineHeight: "16px", fontWeight: 600, color: "rgba(247,247,242,.5)", marginTop: "auto" }}>{t.name}</div>
-        <div className="clamp3" style={{ fontSize: 11, lineHeight: "14px", color: "rgba(247,247,242,.4)", marginTop: 4 }}>{t.why}</div>
-      </div>
-      <div className="mono clamp1" style={{ fontSize: 11, lineHeight: "14px", color: "rgba(247,247,242,.3)", marginTop: 6 }}>Left out</div>
+      <div className="mono clamp1" style={{ width: w, fontSize: 11, lineHeight: "14px", color: "var(--sMuted)", marginTop: 6 }}>{k(t.views)} views</div>
     </div>
   );
 }
 function LaneStrip({ l, w, live }: { l: LaneV; w: number; live: boolean }) {
   const fade: CSSProperties = { WebkitMaskImage: "linear-gradient(90deg, #000 80%, transparent)", maskImage: "linear-gradient(90deg, #000 80%, transparent)" };
-  if (!l.tiles.length) return (
-    <div className="flex items-center gap-2" style={{ height: 40, marginTop: 10, fontSize: 13, color: "#A8A69E" }}>{live && !troubled(l) && <span className="live-dot" style={{ width: 6, height: 6 }} />}{l.detail ?? (live ? "Waiting" : "No covers kept")}</div>
+  // only what Petri kept: the videos it left out are counted in the row's head and explained in Latest
+  const tiles = l.tiles.filter((t) => t.kept);
+  if (!tiles.length) return (
+    <div className="flex items-center gap-2" style={{ height: 40, marginTop: 10, fontSize: 13, color: "var(--sMuted)" }}>{live && !troubled(l) && <span className="live-dot" style={{ width: 6, height: 6 }} />}{l.detail ?? (live ? "Waiting" : "No covers kept")}</div>
   );
   return (
     <div className="flex no-scrollbar" style={{ gap: 8, overflowX: PROTO ? "hidden" : "auto", marginTop: 10, paddingBottom: 2, ...fade }}>
-      {l.tiles.slice(0, 24).map((t, i) => <div key={`${t.id}-${i}`} className={live && i < 3 ? "su-slide" : undefined}>{t.kept ? <KeptTile t={t} w={w} /> : <OutTile t={t} w={w} />}</div>)}
+      {tiles.slice(0, 24).map((t, i) => <div key={`${t.id}-${i}`} className={live && i < 3 ? "su-slide" : undefined}><KeptTile t={t} w={w} /></div>)}
     </div>
   );
 }
@@ -895,21 +836,22 @@ function Funnel({ lanes, live, spent }: { lanes: LaneV[]; live: boolean; spent: 
   const cells: [ReactNode, string, boolean?][] = [
     [num(sum(lanes, (l) => l.found)), "found"],
     [num(sum(lanes, (l) => l.onTopic)), "on your topics"],
-    [<>{num(live ? sum(lanes, (l) => l.measured) : (D.creators as any[])?.length || sum(lanes, (l) => l.measured))}{live && <span style={{ color: "#A8A69E", fontSize: 15 }}> of {num(sum(lanes, (l) => l.toMeasure))}</span>}</>, "creators measured"],
+    [<>{num(live ? sum(lanes, (l) => l.measured) : (D.creators as any[])?.length || sum(lanes, (l) => l.measured))}{live && <span style={{ color: "var(--sMuted)", fontSize: 15 }}> of {num(sum(lanes, (l) => l.toMeasure))}</span>}</>, "creators measured"],
   ];
-  if (!live) cells.push([num(sum(lanes, (l) => l.finds)), "finds", true]);
+  const b = sum(lanes, (l) => l.breakouts);
+  if (!live && b) cells.push([num(b), b === 1 ? "breakout" : "breakouts", true]);
   return (
     <div className="flex flex-wrap items-end" style={{ columnGap: 28, rowGap: 14 }}>
-      <div className="flex items-center gap-2" style={{ paddingBottom: 4, minWidth: 120 }}>{live && <span className="live-dot" />}<span className="t-label" style={{ color: "#A8A69E" }}>{live ? "All apps, live" : "All apps"}</span></div>
+      <div className="flex items-center gap-2" style={{ paddingBottom: 4, minWidth: 120 }}>{live && <span className="live-dot" />}<span className="t-label" style={{ color: "var(--sMuted)" }}>{live ? "All apps, live" : "All apps"}</span></div>
       {cells.map(([v, l, mint], i) => (
         <div key={i}>
-          <div className="mono" style={{ fontSize: 22, lineHeight: "28px", fontWeight: 500, color: mint ? "#9BE3BF" : "#F7F7F2" }}>{v}</div>
-          <div style={{ fontSize: 12, lineHeight: "16px", color: "#A8A69E" }}>{l}</div>
+          <div className="mono" style={{ fontSize: 22, lineHeight: "28px", fontWeight: 500, color: mint ? "var(--sGood)" : "#F7F7F2" }}>{v}</div>
+          <div style={{ fontSize: 12, lineHeight: "16px", color: "var(--sMuted)" }}>{l}</div>
         </div>
       ))}
       <div style={{ marginLeft: "auto", textAlign: "right" }}>
         <div className="mono" style={{ fontSize: 15, lineHeight: "28px", color: "#F7F7F2" }}>{money(spent) || "–"}</div>
-        <div style={{ fontSize: 12, lineHeight: "16px", color: "#A8A69E" }}>spent</div>
+        <div style={{ fontSize: 12, lineHeight: "16px", color: "var(--sMuted)" }}>spent</div>
       </div>
     </div>
   );
@@ -919,9 +861,9 @@ function LaneHead({ l, live }: { l: LaneV; live: boolean }) {
   return (
     <div className="flex flex-wrap items-center" style={{ columnGap: 18, rowGap: 4, minHeight: 28 }}>
       <div className="flex items-center gap-2" style={{ minWidth: 120 }}><PLogo p={l.app} s={16} white={l.app === "tiktok" || l.app === "x"} /><span style={{ fontSize: 14, fontWeight: 600 }}>{APP_NAME[l.app]}</span>{busy && <span className="live-dot" style={{ width: 6, height: 6 }} />}</div>
-      <span className="mono" style={{ fontSize: 12, color: "#A8A69E" }}><span style={{ color: "#F7F7F2" }}>{num(l.found)}</span> found · <span style={{ color: "#F7F7F2" }}>{num(l.onTopic)}</span> on topic · <span style={{ color: "#F7F7F2" }}>{num(l.measured)}</span>{live ? ` of ${num(l.toMeasure)}` : ""} measured{!live ? <> · <span style={{ color: "#9BE3BF" }}>{l.finds}</span> finds</> : null}</span>
-      {live && l.detail && !troubled(l) && <span className="t-small clamp1" style={{ color: "#A8A69E", minWidth: 0 }}>{l.detail}</span>}
-      <span className="mono" style={{ marginLeft: "auto", fontSize: 12, color: "#A8A69E" }}>{money(l.usd)}</span>
+      <span className="mono" style={{ fontSize: 12, color: "var(--sMuted)" }}><span style={{ color: "#F7F7F2" }}>{num(l.found)}</span> found · <span style={{ color: "#F7F7F2" }}>{num(l.onTopic)}</span> on topic · <span style={{ color: "#F7F7F2" }}>{num(l.measured)}</span>{live ? ` of ${num(l.toMeasure)}` : ""} measured{!live && l.breakouts ? <> · <span style={{ color: "var(--sGood)" }}>{l.breakouts}</span> {l.breakouts === 1 ? "breakout" : "breakouts"}</> : null}</span>
+      {live && l.detail && !troubled(l) && <span className="t-small clamp1" style={{ color: "var(--sMuted)", minWidth: 0 }}>{l.detail}</span>}
+      <span className="mono" style={{ marginLeft: "auto", fontSize: 12, color: "var(--sMuted)" }}>{money(l.usd)}</span>
     </div>
   );
 }
@@ -942,11 +884,11 @@ function SideCard({ V, width }: { V: ReturnType<typeof useSearchView>; width?: n
   const log: any[] = (P?.log ?? []).slice(0, 5);
   const paid = V.lanes.filter((l) => l.app === "instagram" || l.app === "tiktok").map((l) => APP_NAME[l.app]);
   const counted = P && P.phase !== "finding";
+  const found = counted ? P.counts?.breakouts ?? 0 : 0;
   return (
     <div className="card" style={{ width, flexShrink: 0, padding: 20, display: "flex", flexDirection: "column" }}>
-      <div className="flex items-baseline justify-between"><Label>Finds so far</Label><span className="mono" style={{ fontSize: 13 }}>{counted ? P.counts?.breakouts ?? 0 : "–"}</span></div>
-      <div className="flex items-center justify-between" style={{ marginTop: 14 }}><KindChip kind="breakout" /><span className="mono" style={{ fontSize: 13 }}>{counted ? P.counts?.breakouts ?? 0 : "–"}</span></div>
-      <div className="t-small muted" style={{ marginTop: 8 }}>{counted ? "Steady and rising are counted when it ends" : "Counted once creators are measured"}</div>
+      <div className="flex items-baseline justify-between"><Label>Breakouts so far</Label><span className="mono" style={{ fontSize: 13 }}>{found || "–"}</span></div>
+      {!found && <div className="t-small muted" style={{ marginTop: 8 }}>{counted ? "Nothing broke out this time" : "Counted once creators are measured"}</div>}
       {first.length > 0 && <>
         <div style={{ height: 1, background: "#E6E4DE", margin: "18px 0 14px" }} />
         <Label>Just landed</Label>
@@ -956,7 +898,6 @@ function SideCard({ V, width }: { V: ReturnType<typeof useSearchView>; width?: n
               <div style={{ width: 36, height: 64, borderRadius: 8, overflow: "hidden", background: "#E6E4DE", flexShrink: 0 }}>{f.poster && <img src={f.poster} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}</div>
               <div className="min-w-0 flex-1">
                 <div className="clamp1" style={{ fontSize: 13, fontWeight: 600, lineHeight: "18px" }}>{f.name}</div>
-                <div style={{ marginTop: 4 }}><KindChip kind="breakout" size="sm" /></div>
                 <div className="mono clamp1" style={{ fontSize: 11, color: "#57564F", marginTop: 4 }}>{times(f.over)} their average</div>
               </div>
             </div>
@@ -995,7 +936,6 @@ function SearchEmpty({ phone }: { phone?: boolean }) {
   const nav = useNavigate();
   return (
     <div style={{ position: "relative", overflow: "hidden", minHeight: phone ? 440 : 520, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24 }}>
-      <Ascii name="scope" tone="ink" size={phone ? 300 : 440} opacity={0.1} style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }} />
       <div style={{ position: "relative" }}>
         <div className="serif" style={{ fontSize: phone ? 28 : 34, lineHeight: 1.15 }}>No search yet</div>
         <div style={{ marginTop: 20, display: "inline-flex" }}><Btn arrow onClick={() => nav(to("/search"))}>Set up your search</Btn></div>
@@ -1004,27 +944,24 @@ function SearchEmpty({ phone }: { phone?: boolean }) {
   );
 }
 
-function topThree(): Find[] {
-  const all = findsList();
-  const best = (kd: Kind, by: (f: Find) => number) => all.filter((f) => f.kind === kd && f.poster).sort((a, b) => by(b) - by(a))[0];
-  const out = [best("breakout", (f) => f.over ?? 0), best("steady", (f) => Number(f.short.split("/")[0]) / Number(f.short.split("/")[1] || 1)), best("rising", (f) => parseFloat(f.short) || 0)].filter(Boolean) as Find[];
-  if (out.length < 3) for (const f of all.filter((x) => x.poster && !out.includes(x))) { if (out.length >= 3) break; out.push(f); }
-  return out;
+/** The biggest breakouts with a cover, biggest first. */
+function topBreakouts(n: number): Find[] {
+  return findsList().filter((f) => f.kind === "breakout" && f.poster).sort((a, b) => (b.over ?? 0) - (a.over ?? 0)).slice(0, n);
 }
 
 function AppTable({ lanes }: { lanes: LaneV[] }) {
-  const cols = "minmax(96px,1.3fr) 52px 64px 72px 44px minmax(52px,0.8fr)";
+  const cols = "minmax(96px,1.3fr) 48px 60px 66px 62px minmax(52px,0.8fr)";
   const Num = ({ children, c }: { children: ReactNode; c?: string }) => <span className="mono" style={{ fontSize: 13, color: c }}>{children}</span>;
   return (
     <div>
       <div className="grid" style={{ gridTemplateColumns: cols, fontSize: 12, color: "#7C7A72", paddingBottom: 8, borderBottom: "1px solid #E6E4DE" }}>
-        <span /><span>Found</span><span>On topic</span><span>Measured</span><span>Finds</span><span style={{ textAlign: "right" }}>Spent</span>
+        <span /><span>Found</span><span>On topic</span><span>Measured</span><span>Breakouts</span><span style={{ textAlign: "right" }}>Spent</span>
       </div>
       {lanes.map((l) => (
         <div key={l.app} style={{ borderBottom: "1px solid #E6E4DE", padding: "10px 0" }}>
           <div className="grid items-center" style={{ gridTemplateColumns: cols }}>
             <span className="flex items-center gap-2" style={{ fontSize: 14, fontWeight: 500 }}><PLogo p={l.app} s={15} />{APP_NAME[l.app]}</span>
-            <Num>{num(l.found)}</Num><Num>{num(l.onTopic)}</Num><Num>{num(l.measured)}</Num><Num c="#447D5D">{l.finds}</Num>
+            <Num>{num(l.found)}</Num><Num>{num(l.onTopic)}</Num><Num>{num(l.measured)}</Num><Num c={l.breakouts ? "#447D5D" : "#7C7A72"}>{l.breakouts || "–"}</Num>
             <span className="mono" style={{ fontSize: 13, textAlign: "right" }}>{money(l.usd)}</span>
           </div>
           {troubled(l) && <TroubleLine l={l} dark={false} />}
@@ -1032,7 +969,7 @@ function AppTable({ lanes }: { lanes: LaneV[] }) {
       ))}
       <div className="grid items-center" style={{ gridTemplateColumns: cols, height: 40 }}>
         <span style={{ fontSize: 14, fontWeight: 600 }}>Total</span>
-        <Num>{num(sum(lanes, (l) => l.found))}</Num><Num>{num(sum(lanes, (l) => l.onTopic))}</Num><Num>{num(sum(lanes, (l) => l.measured))}</Num><Num c="#447D5D">{sum(lanes, (l) => l.finds)}</Num>
+        <Num>{num(sum(lanes, (l) => l.found))}</Num><Num>{num(sum(lanes, (l) => l.onTopic))}</Num><Num>{num(sum(lanes, (l) => l.measured))}</Num><Num c={sum(lanes, (l) => l.breakouts) ? "#447D5D" : "#7C7A72"}>{sum(lanes, (l) => l.breakouts) || "–"}</Num>
         <span className="mono" style={{ fontSize: 13, textAlign: "right", fontWeight: 500 }}>{money(D.search?.spent)}</span>
       </div>
     </div>
@@ -1044,10 +981,7 @@ function DoneTitle() {
   return old ? <>Search of {day(D.at)}</> : <>Search done</>;
 }
 function doneHeadline() {
-  const F = D.finds ?? {};
-  const b = F.breakout?.length ?? 0, s = F.steady?.length ?? 0, r = F.rising?.length ?? 0;
-  if (!b && !s && !r) return (F.mostViewed?.length ?? 0) ? `No breakouts yet, ${plural(F.mostViewed.length, "most viewed video")}` : "Nothing broke out this time";
-  return findsLine(b, s, r);
+  return findsLine(D.finds?.breakout?.length ?? 0);
 }
 
 function SearchingDesk() {
@@ -1055,6 +989,7 @@ function SearchingDesk() {
   const nav = useNavigate();
   const vw = useWidth();
   const V = useSearchView();
+  const [rowRef, rowW] = useBoxW<HTMLDivElement>(3 * 168 + 2 * 22);
   if (!ready()) return <Loading nav="searching" />;
   const wide = vw >= 1320;
   if (V.mode === "running") {
@@ -1066,18 +1001,17 @@ function SearchingDesk() {
         <Header eyebrow="Set up" title="Searching" actions={<Btn kind="secondary" onClick={() => stopSearch()} style={{ opacity: stopping ? 0.55 : 1 }}>{stopping ? "Stopping, keeping what's found" : "Stop and keep what's found"}</Btn>} />
         <div className={wide ? "flex" : "flex flex-col"} style={{ gap: wide ? 24 : 16, marginTop: 20, alignItems: "stretch" }}>
           <Stage night style={{ flex: 1, minWidth: 0, padding: 24 }}>
-            <Ascii name="scope" size={540} style={{ right: -190, top: -170 }} opacity={0.07} />
             <div style={{ position: "relative" }}>
               <Funnel lanes={V.lanes} live spent={P?.spent ?? 0} />
               <div style={{ height: 1, background: "rgba(247,247,242,.14)", margin: "16px 0 18px" }} />
-              {!P && <div className="flex items-center gap-2" style={{ fontSize: 14, color: "#A8A69E" }}><span className="live-dot" />Starting the search</div>}
+              {!P && <div className="flex items-center gap-2" style={{ fontSize: 14, color: "var(--sMuted)" }}><span className="live-dot" />Starting the search</div>}
               {V.lanes.map((l, i) => (
                 <div key={l.app} style={{ marginTop: i ? 22 : 0 }}>
                   <LaneHead l={l} live />
                   {troubled(l) ? <TroubleLine l={l} /> : <LaneStrip l={l} w={98} live />}
                 </div>
               ))}
-              {P && P.phase !== "finding" && P.phaseDetail && <div className="t-small" style={{ color: "#A8A69E", marginTop: 18 }}>{P.phaseDetail}</div>}
+              {P && P.phase !== "finding" && P.phaseDetail && <div className="t-small" style={{ color: "var(--sMuted)", marginTop: 18 }}>{P.phaseDetail}</div>}
             </div>
           </Stage>
           <SideCard V={V} width={wide ? 300 : "auto"} />
@@ -1089,7 +1023,9 @@ function SearchingDesk() {
   const L = V.lanes;
   const creators = (D.creators ?? []) as any[];
   const F = D.finds ?? {};
-  const top = topThree();
+  const fit = Math.max(1, Math.floor((rowW + 22) / (168 + 22)));
+  const top = topBreakouts(fit);
+  const coverW = Math.max(140, Math.floor((rowW - 22 * (fit - 1)) / fit));
   return (
     <Frame nav="searching">
       <SetupCSS /><LiveCSS />
@@ -1097,16 +1033,16 @@ function SearchingDesk() {
       {V.failedJob && <JobFailed job={V.failedJob} />}
       <div className={wide ? "flex" : "flex flex-col"} style={{ gap: wide ? 24 : 16, marginTop: 20, alignItems: "stretch" }}>
         <Stage style={{ flex: 1, minWidth: 0, padding: "32px 36px" }}>
-          <div className="flex items-center gap-2"><Tick s={16} dark /><span className="t-label" style={{ color: "#9BE3BF" }}>Your finds</span></div>
+          <div className="flex items-center gap-2"><Tick s={16} dark /><span className="t-label" style={{ color: "var(--sGood)" }}>Your finds</span></div>
           <div className="t-title" style={{ marginTop: 14, maxWidth: 560 }}>{doneHeadline()}</div>
-          <div className="mono" style={{ fontSize: 13, color: "#A8A69E", marginTop: 12 }}>from {plural(sum(L, (l) => l.found), "video")} and {plural((D.creators as any[])?.length || sum(L, (l) => l.measured), "creator")} measured{money(D.search?.spent) ? ` · ${money(D.search?.spent)} spent` : ""}</div>
-          <div className="flex no-scrollbar" style={{ gap: 22, marginTop: 30, overflowX: "auto" }}>
+          <div className="mono" style={{ fontSize: 13, color: "var(--sMuted)", marginTop: 12 }}>from {plural(sum(L, (l) => l.found), "video")} and {plural((D.creators as any[])?.length || sum(L, (l) => l.measured), "creator")} measured{money(D.search?.spent) ? ` · ${money(D.search?.spent)} spent` : ""}</div>
+          <div ref={rowRef} className="flex no-scrollbar" style={{ gap: 22, marginTop: 30, overflowX: "auto" }}>
             {top.map((f, i) => (
               <button key={f.id} type="button" onClick={() => nav(to(`/working/${encodeURIComponent(f.videoId ?? f.id)}`))} className="su-pop text-left" style={{ animationDelay: `${0.15 + i * 0.15}s`, border: 0, background: "none", padding: 0, color: "inherit" }}>
-                <Cover f={f} w={168} views={false} style={{ boxShadow: "0 1px 2px rgba(0,0,0,.2), 0 24px 48px -16px rgba(0,0,0,.6)" }} />
-                <div style={{ marginTop: 12, width: 168 }}>
+                <Cover f={f} w={coverW} chip={false} views={false} style={{ boxShadow: "0 1px 2px rgba(0,0,0,.2), 0 24px 48px -16px rgba(0,0,0,.6)" }} />
+                <div style={{ marginTop: 12, width: coverW }}>
                   <div className="clamp1" style={{ fontSize: 14, fontWeight: 600 }}>{f.name}</div>
-                  <div className="mono clamp2" style={{ fontSize: 12, lineHeight: "16px", color: "#A8A69E", marginTop: 2 }}>{f.line}</div>
+                  <div className="mono clamp2" style={{ fontSize: 12, lineHeight: "16px", color: "var(--sMuted)", marginTop: 2 }}>{f.line}</div>
                 </div>
               </button>
             ))}
@@ -1118,12 +1054,12 @@ function SearchingDesk() {
             <div className="flex items-baseline justify-between" style={{ marginBottom: 12 }}><Label>Creators measured</Label><span className="mono" style={{ fontSize: 12, color: "#57564F" }}>{creators.length}</span></div>
             <div className="flex flex-wrap" style={{ gap: 8 }}>{creators.slice(0, 32).map((c) => <button key={c.key} type="button" title={c.name} onClick={() => nav(to(`/creators/${encodeURIComponent(c.key)}`))} style={{ border: 0, background: "none", padding: 0, borderRadius: 99 }}><Avatar src={c.pic} s={40} name={c.name} /></button>)}</div>
           </div>
-          <div>
-            <Label style={{ marginBottom: 12 }}>Finds</Label>
-            <div className="flex flex-wrap" style={{ gap: 6 }}>
-              <KindCount kind="breakout" n={F.breakout?.length ?? 0} /><KindCount kind="steady" n={F.steady?.length ?? 0} /><KindCount kind="rising" n={F.rising?.length ?? 0} /><KindCount kind="most" n={F.mostViewed?.length ?? 0} />
+          {F.breakout?.length > 0 && (
+            <div>
+              <Label style={{ marginBottom: 12 }}>Finds</Label>
+              <div className="flex flex-wrap" style={{ gap: 6 }}><KindCount kind="breakout" n={F.breakout.length} /></div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </Frame>
@@ -1142,8 +1078,8 @@ function SearchingPhone() {
   const F = D.finds ?? {};
   const cells: [ReactNode, string, boolean?][] = [
     [num(sum(L, (l) => l.found)), "found"], [num(sum(L, (l) => l.onTopic)), "on topic"],
-    [<>{num(sum(L, (l) => l.measured))}{live && <span style={{ color: "#A8A69E", fontSize: 12 }}>/{num(sum(L, (l) => l.toMeasure))}</span>}</>, "measured"],
-    [live ? (P && P.phase !== "finding" ? num(P.counts?.breakouts ?? 0) : "–") : num(sum(L, (l) => l.finds)), live ? "breakouts" : "finds", true],
+    [<>{num(sum(L, (l) => l.measured))}{live && <span style={{ color: "var(--sMuted)", fontSize: 12 }}>/{num(sum(L, (l) => l.toMeasure))}</span>}</>, "measured"],
+    [(live ? (P && P.phase !== "finding" ? P.counts?.breakouts ?? 0 : 0) : sum(L, (l) => l.breakouts)) || "–", "breakouts", true],
   ];
   const bottom = live ? <Btn kind="secondary" full size="lg" onClick={() => stopSearch()}>{V.job?.stopping ? "Stopping, keeping what's found" : "Stop and keep what's found"}</Btn> : <Btn full size="lg" arrow onClick={() => nav(to("/working"))}>See what's working</Btn>;
   return (
@@ -1153,23 +1089,22 @@ function SearchingPhone() {
       <div style={{ padding: "0 16px 16px" }}>
         {V.failedJob && <div style={{ marginBottom: 12 }}><JobFailed job={V.failedJob} phone /></div>}
         <Stage night={live} style={{ padding: 16 }}>
-          <Ascii name="scope" size={380} style={{ right: -150, top: -120 }} opacity={0.07} />
           {!live && <div className="t-head" style={{ position: "relative", marginBottom: 16 }}>{doneHeadline()}</div>}
           <div className="grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", position: "relative" }}>
             {cells.map(([v, l, mint], i) => (
               <div key={i} style={{ borderLeft: i ? "1px solid rgba(247,247,242,.14)" : "none", paddingLeft: i ? 10 : 0 }}>
-                <div className="mono" style={{ fontSize: 18, lineHeight: "24px", fontWeight: 500, color: mint ? "#9BE3BF" : "#F7F7F2" }}>{v}</div>
-                <div style={{ fontSize: 11, lineHeight: "14px", color: "#A8A69E" }}>{l}</div>
+                <div className="mono" style={{ fontSize: 18, lineHeight: "24px", fontWeight: 500, color: mint ? "var(--sGood)" : "#F7F7F2" }}>{v}</div>
+                <div style={{ fontSize: 11, lineHeight: "14px", color: "var(--sMuted)" }}>{l}</div>
               </div>
             ))}
           </div>
-          {live && !P && <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#A8A69E", marginTop: 16, position: "relative" }}><span className="live-dot" />Starting the search</div>}
+          {live && !P && <div className="flex items-center gap-2" style={{ fontSize: 13, color: "var(--sMuted)", marginTop: 16, position: "relative" }}><span className="live-dot" />Starting the search</div>}
           {L.map((l) => (
             <div key={l.app} style={{ marginTop: 20, position: "relative", paddingTop: troubled(l) ? 14 : 0, borderTop: troubled(l) ? "1px solid rgba(247,247,242,.14)" : "none" }}>
               <div className="flex items-center gap-2" style={{ fontSize: 13 }}>
                 <PLogo p={l.app} s={15} white={l.app === "tiktok" || l.app === "x"} /><span style={{ fontWeight: 600 }}>{APP_NAME[l.app]}</span>
                 {live && !troubled(l) && l.status !== "done" && <span className="live-dot" style={{ width: 6, height: 6 }} />}
-                <span className="mono" style={{ marginLeft: "auto", fontSize: 11, color: "#A8A69E" }}>{l.found} · {l.onTopic} · {l.measured}{live ? `/${l.toMeasure}` : ""}{!live && <> · <span style={{ color: "#9BE3BF" }}>{l.finds}</span></>}</span>
+                <span className="mono" style={{ marginLeft: "auto", fontSize: 11, color: "var(--sMuted)" }}>{l.found} · {l.onTopic} · {l.measured}{live ? `/${l.toMeasure}` : ""}{!live && l.breakouts > 0 && <> · <span style={{ color: "var(--sGood)" }}>{l.breakouts}</span></>}</span>
                 <span className="mono" style={{ fontSize: 11, color: "#F7F7F2", width: 40, textAlign: "right" }}>{money(l.usd)}</span>
               </div>
               {troubled(l) ? <TroubleLine l={l} /> : <LaneStrip l={l} w={78} live={live} />}
@@ -1178,13 +1113,13 @@ function SearchingPhone() {
         </Stage>
         <div className="card" style={{ padding: 16, marginTop: 12 }}>
           {live ? <>
-            <div className="flex items-baseline justify-between"><Label>Latest</Label><span className="mono" style={{ fontSize: 12 }}>{P?.counts?.breakouts ? `${P.counts.breakouts} breakouts` : ""}</span></div>
+            <div className="flex items-baseline justify-between"><Label>Latest</Label><span className="mono" style={{ fontSize: 12 }}>{P?.counts?.breakouts ? plural(P.counts.breakouts, "breakout") : ""}</span></div>
             <div className="flex flex-col" style={{ gap: 8, marginTop: 10 }}>{((P?.log ?? []) as any[]).slice(0, 3).map((x, i) => <div key={i} className="t-small muted">{x.text}</div>)}</div>
             <div className="flex items-baseline justify-between" style={{ fontSize: 13, marginTop: 14 }}><span className="muted">Spent so far</span><span className="mono">{money(P?.spent) || "$0.00"}<span className="faint"> of ${P?.plan?.capUsd ?? 5}</span></span></div>
           </> : <>
             <div className="flex items-baseline justify-between"><Label>Finds</Label><span className="mono" style={{ fontSize: 13 }}>{money(D.search?.spent)}</span></div>
             <div className="flex flex-wrap" style={{ gap: 6, marginTop: 12 }}>
-              <KindCount kind="breakout" n={F.breakout?.length ?? 0} /><KindCount kind="steady" n={F.steady?.length ?? 0} /><KindCount kind="rising" n={F.rising?.length ?? 0} /><KindCount kind="most" n={F.mostViewed?.length ?? 0} />
+              {F.breakout?.length ? <KindCount kind="breakout" n={F.breakout.length} /> : <span className="t-small muted">Nothing broke out this time</span>}
             </div>
           </>}
         </div>
@@ -1225,9 +1160,9 @@ function Answers({ ans, live, compact }: { ans: Record<Box["id"], string | null>
           <div key={id} className="flex gap-3">
             <BoxN n={BOX_N[id]} live={waiting} />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2" style={{ fontSize: 13, lineHeight: "18px", color: "#A8A69E" }}>{BOX_NAME[id]}{waiting && <span className="live-dot" style={{ width: 6, height: 6 }} />}</div>
-              <div style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? "20px" : "22px", color: text ? "#F7F7F2" : "#A8A69E", marginTop: 2 }}>
-                {text ?? (live ? <span className="su-breathe" style={{ display: "inline-block", width: 8, height: 16, background: "#9BE3BF", verticalAlign: "-2px", borderRadius: 1 }} /> : "Not on the page")}
+              <div className="flex items-center gap-2" style={{ fontSize: 13, lineHeight: "18px", color: "var(--sMuted)" }}>{BOX_NAME[id]}{waiting && <span className="live-dot" style={{ width: 6, height: 6 }} />}</div>
+              <div style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? "20px" : "22px", color: text ? "#F7F7F2" : "var(--sMuted)", marginTop: 2 }}>
+                {text ?? (live ? <span className="su-breathe" style={{ display: "inline-block", width: 8, height: 16, background: "var(--sGood)", verticalAlign: "-2px", borderRadius: 1 }} /> : "Not on the page")}
               </div>
             </div>
           </div>
@@ -1275,7 +1210,7 @@ function ReadingBrowser({ r, labels = true }: { r: any; labels?: boolean | "n" }
     <Browser url={r?.host ?? D.host} status={<span className="flex items-center gap-1.5"><span className="live-dot" style={{ width: 6, height: 6, background: "#447D5D" }} />{r?.status === "mapping" ? "Mapping" : r?.status === "understanding" ? "Writing your brief" : now?.path === "/" ? "Reading closely" : "Reading"}</span>} style={{ width: "100%" }}>
       <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", background: "#1B1B19" }}>
         {shown ? <PageShot page={shown} boxes={boxesLive(shown)} labels={labels} fill /> : (
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#A8A69E", fontSize: 14 }}>{r?.status === "mapping" ? "Finding every page" : `Reading ${now?.path === "/" || !now ? "the home page" : now.path}`}</div>
+          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--sMuted)", fontSize: 14 }}>{r?.status === "mapping" ? "Finding every page" : `Reading ${now?.path === "/" || !now ? "the home page" : now.path}`}</div>
         )}
         <div className="su-scanline" />
       </div>
@@ -1328,7 +1263,6 @@ function ReadEmpty({ phone }: { phone?: boolean }) {
   const nav = useNavigate();
   return (
     <div style={{ position: "relative", overflow: "hidden", minHeight: phone ? 440 : 520, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: phone ? 16 : 24 }}>
-      <Ascii name="magnifier" tone="ink" size={phone ? 300 : 440} opacity={0.1} style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }} />
       <div style={{ position: "relative", width: "100%", maxWidth: 520, textAlign: "center" }}>
         <div className="serif" style={{ fontSize: phone ? 28 : 34, lineHeight: 1.15 }}>Paste your site</div>
         <div className="card" style={{ padding: 16, marginTop: 20, textAlign: "left" }}><ReadForm phone={phone} autoFocus={!phone} onStarted={() => nav(to("/read"))} /></div>
@@ -1412,31 +1346,30 @@ function ReadDesk() {
         <SetupCSS /><LiveCSS />
         <Header eyebrow="Set up" title="Reading your site" lead={r.status === "understanding" ? "Every page read. Writing your brief" : undefined} />
         <Stage night style={{ marginTop: 20, padding: 28 }}>
-          <Ascii name="magnifier" size={500} style={{ right: -150, bottom: -170 }} opacity={0.08} />
           <div className="flex flex-wrap items-center justify-between gap-2" style={{ position: "relative" }}>
             <div className="mono flex items-center gap-2" style={{ fontSize: 12, lineHeight: "16px" }}>
               <span className="live-dot" />
-              {r.status === "mapping" ? <span>Mapping {r.host}<span style={{ color: "#A8A69E" }}> · </span>{c.credits} Firecrawl credit</span>
-                : <span>Mapped {num(c.mapped)} pages<span style={{ color: "#A8A69E" }}> · </span>reading {Math.min(c.started, c.pages.length)} of {c.pages.length}<span style={{ color: "#A8A69E" }}> · </span>{c.credits} Firecrawl credits</span>}
+              {r.status === "mapping" ? <span>Mapping {r.host}<span style={{ color: "var(--sMuted)" }}> · </span>{c.credits} Firecrawl credit</span>
+                : <span>Mapped {num(c.mapped)} pages<span style={{ color: "var(--sMuted)" }}> · </span>reading {Math.min(c.started, c.pages.length)} of {c.pages.length}<span style={{ color: "var(--sMuted)" }}> · </span>{c.credits} Firecrawl credits</span>}
             </div>
-            <span className="t-tiny" style={{ color: "#A8A69E" }}>on your Firecrawl</span>
+            <span className="t-tiny" style={{ color: "var(--sMuted)" }}>on your Firecrawl</span>
           </div>
           <div className="flex flex-wrap" style={{ gap: 32, marginTop: 18, position: "relative" }}>
-            <div style={{ flex: "1 1 520px", minWidth: 0, maxWidth: 760 }}><ReadingBrowser r={r} /></div>
-            <div className="flex min-w-0 flex-col" style={{ flex: "1 1 260px" }}>
-              <Label style={{ color: "#A8A69E", marginBottom: 14 }}>On the home page</Label>
+            <div style={{ flex: "3 1 520px", minWidth: 0 }}><ReadingBrowser r={r} /></div>
+            <div className="flex min-w-0 flex-col" style={{ flex: "2 1 260px" }}>
+              <Label style={{ color: "var(--sMuted)", marginBottom: 14 }}>On the home page</Label>
               <Answers ans={ans} live />
               <div style={{ height: 1, background: "rgba(247,247,242,.14)", margin: "22px 0 18px" }} />
-              <div className="flex items-center justify-between" style={{ marginBottom: 12 }}><Label style={{ color: "#A8A69E" }}>What people search</Label><span className="mono" style={{ fontSize: 12, color: "#9BE3BF" }}>{words.length || ""}</span></div>
+              <div className="flex items-center justify-between" style={{ marginBottom: 12 }}><Label style={{ color: "var(--sMuted)" }}>What people search</Label><span className="mono" style={{ fontSize: 12, color: "var(--sGood)" }}>{words.length || ""}</span></div>
               <div className="flex flex-wrap" style={{ gap: 6 }}>
-                {words.length ? words.map((w, i) => <span key={w} className="su-pop" style={{ animationDelay: `${0.1 + i * 0.08}s` }}><Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px" }}>{w}</Chip></span>) : <span className="t-small" style={{ color: "#A8A69E" }}>After the home page</span>}
+                {words.length ? words.map((w, i) => <span key={w} className="su-pop" style={{ animationDelay: `${0.1 + i * 0.08}s` }}><Chip dark style={{ height: 28, fontSize: 13, padding: "0 11px" }}>{w}</Chip></span>) : <span className="t-small" style={{ color: "var(--sMuted)" }}>After the home page</span>}
               </div>
             </div>
           </div>
           {c.pages.length > 0 && <>
             <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginTop: 26, position: "relative" }}>
-              <Label style={{ color: "#A8A69E" }}>{c.pages.length} pages chosen of {num(c.mapped)}</Label>
-              <span className="t-tiny" style={{ color: "#A8A69E" }}>{c.done} read · {c.busy} reading · {c.pages.length - c.started} to go</span>
+              <Label style={{ color: "var(--sMuted)" }}>{c.pages.length} pages chosen of {num(c.mapped)}</Label>
+              <span className="t-tiny" style={{ color: "var(--sMuted)" }}>{c.done} read · {c.busy} reading · {c.pages.length - c.started} to go</span>
             </div>
             <div className="flex no-scrollbar" style={{ gap: 10, marginTop: 12, overflowX: "auto", position: "relative", WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent)", maskImage: "linear-gradient(90deg, #000 88%, transparent)" }}>
               {c.pages.map((p: any) => <PageTile key={p.path} p={p} state={p.status === "read" && p.screenshot ? "done" : p.status === "reading" || p.status === "waiting" ? "live" : "queued"} w={100} />)}
@@ -1472,7 +1405,7 @@ function ReadDesk() {
       <div className={wide ? "flex" : "flex flex-col"} style={{ gap: wide ? 24 : 16, marginTop: 20, alignItems: wide ? "flex-start" : "stretch" }}>
         <Stage style={{ flex: 1, minWidth: 0, padding: 24, display: "flex", flexDirection: "column" }}>
           <div className="mono flex items-center gap-2" style={{ fontSize: 12, lineHeight: "16px" }}>
-            <Tick s={14} dark /><span>Read {read.length} of {num(D.scan.mapped || pages.length)} pages<span style={{ color: "#A8A69E" }}> · </span>{creditsAt(pages.length)} Firecrawl credits{D.scan.finishedAt ? <><span style={{ color: "#A8A69E" }}> · </span>{day(D.scan.finishedAt)}</> : null}</span>
+            <Tick s={14} dark /><span>Read {read.length} of {num(D.scan.mapped || pages.length)} pages<span style={{ color: "var(--sMuted)" }}> · </span>{creditsAt(pages.length)} Firecrawl credits{D.scan.finishedAt ? <><span style={{ color: "var(--sMuted)" }}> · </span>{day(D.scan.finishedAt)}</> : null}</span>
           </div>
           <div style={{ marginTop: 16 }}>
             <Browser url={D.host} status={<span className="flex items-center gap-1.5"><Tick s={12} />Read</span>}>
@@ -1480,11 +1413,11 @@ function ReadDesk() {
             </Browser>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginTop: 22 }}>
-            <Label style={{ color: "#A8A69E" }}>Every page read</Label>
-            <span className="t-tiny" style={{ color: "#A8A69E" }}>{read.length} of {num(D.scan.mapped || pages.length)}</span>
+            <Label style={{ color: "var(--sMuted)" }}>Every page read</Label>
+            <span className="t-tiny" style={{ color: "var(--sMuted)" }}>{read.length} of {num(D.scan.mapped || pages.length)}</span>
           </div>
           <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 8, marginTop: 12 }}>
-            {read.filter((p) => p.screenshot).map((p) => <div key={p.path} title={p.path} className="min-w-0"><PageShot page={p} /><div className="mono clamp1" style={{ fontSize: 10, color: "#A8A69E", marginTop: 5 }}>{p.path}</div></div>)}
+            {read.filter((p) => p.screenshot).map((p) => <div key={p.path} title={p.path} className="min-w-0"><PageShot page={p} /><div className="mono clamp1" style={{ fontSize: 10, color: "var(--sMuted)", marginTop: 5 }}>{p.path}</div></div>)}
           </div>
         </Stage>
         <div style={{ width: wide ? 424 : "auto", flexShrink: 0 }}><Learned /></div>
@@ -1509,10 +1442,9 @@ function ReadPhone() {
         <PhoneHead title="Reading your site" />
         <div style={{ padding: "0 16px 16px" }}>
           <Stage night style={{ padding: 16 }}>
-            <Ascii name="magnifier" size={360} style={{ right: -130, bottom: -110 }} opacity={0.08} />
             <div className="mono flex items-center gap-2" style={{ fontSize: 11, lineHeight: "16px", position: "relative" }}>
               <span className="live-dot" />
-              {r.status === "mapping" ? <span>Mapping {r.host}</span> : <span>Reading {Math.min(c.started, c.pages.length)} of {c.pages.length}<span style={{ color: "#A8A69E" }}> · </span>{num(c.mapped)} mapped<span style={{ color: "#A8A69E" }}> · </span>{c.credits} credits</span>}
+              {r.status === "mapping" ? <span>Mapping {r.host}</span> : <span>Reading {Math.min(c.started, c.pages.length)} of {c.pages.length}<span style={{ color: "var(--sMuted)" }}> · </span>{num(c.mapped)} mapped<span style={{ color: "var(--sMuted)" }}> · </span>{c.credits} credits</span>}
             </div>
             <div style={{ marginTop: 14, position: "relative" }}><ReadingBrowser r={r} labels="n" /></div>
             <div style={{ marginTop: 18, position: "relative" }}><Answers ans={ans} live compact /></div>
@@ -1578,8 +1510,7 @@ function SiteCard({ s, phone }: { s: any; phone?: boolean }) {
       <div style={{ marginTop: 14 }}>
         {!searches.length && <div className="flex flex-wrap items-center justify-between gap-2" style={{ padding: "10px 0 0", borderTop: "1px solid #E6E4DE" }}><span className="t-small muted">No search yet</span><Btn kind="ghost" size="sm" arrow onClick={() => open(null, "/search")}>Set up a search</Btn></div>}
         {searches.map((x) => {
-          const f = x.finds ?? {};
-          const kinds: [Kind, number][] = ([["breakout", f.breakout], ["steady", f.steady], ["rising", f.rising], ["most", f.mostViewed]] as [Kind, number][]).filter(([, n]) => n > 0);
+          const breakouts = x.finds?.breakout ?? 0;
           const viewing = current && (D.at === x.at || (!D.at && x.current));
           return (
             <div key={x.at} className={phone ? "flex flex-col" : "flex items-center"} style={{ gap: phone ? 8 : 16, padding: "12px 0", borderTop: "1px solid #E6E4DE" }}>
@@ -1589,7 +1520,7 @@ function SiteCard({ s, phone }: { s: any; phone?: boolean }) {
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap items-center" style={{ gap: 6 }}>
                 <span className="inline-flex items-center gap-1" style={{ marginRight: 4 }}>{APPS.filter((a) => (x.apps ?? []).includes(a)).map((a) => <PLogo key={a} p={a} s={13} />)}</span>
-                {kinds.length ? kinds.map(([kd, n]) => <KindCount key={kd} kind={kd} n={n} />) : <span className="t-small muted">No finds</span>}
+                {breakouts ? <KindCount kind="breakout" n={breakouts} /> : <span className="t-small muted">Nothing broke out</span>}
               </div>
               <div className="flex items-center gap-3" style={{ flexShrink: 0, justifyContent: phone ? "space-between" : undefined }}>
                 <span className="mono" style={{ fontSize: 11, color: "#7C7A72" }}>{plural(x.found, "video")}{money(x.spent) ? ` · ${money(x.spent)}` : ""}</span>
@@ -1614,12 +1545,12 @@ function SitesDesk() {
     <Frame nav="sites">
       <SetupCSS /><LiveCSS />
       <Header eyebrow="Set up" title="Your sites" lead="Every site Petri read, and each search" />
-      <div className="flex flex-col" style={{ gap: 16, marginTop: 20, maxWidth: 880 }}>
+      <div className="flex flex-col" style={{ gap: 16, marginTop: 20 }}>
         <div className="card" style={{ padding: 20 }}>
           <Label style={{ marginBottom: 10 }}>Read a new site</Label>
           <ReadForm onStarted={() => nav(to("/read"))} />
         </div>
-        {sites.map((s) => <SiteCard key={s.host} s={s} />)}
+        {sites.length > 0 && <div className="grid items-start" style={{ gap: 16, gridTemplateColumns: "repeat(auto-fill, minmax(min(560px, 100%), 1fr))" }}>{sites.map((s) => <SiteCard key={s.host} s={s} />)}</div>}
         {!sites.length && <div className="t-small muted">No sites yet. Paste yours above.</div>}
       </div>
     </Frame>

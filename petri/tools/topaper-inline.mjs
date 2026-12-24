@@ -234,7 +234,9 @@ function flatten(pub) {
 
 
 // ---- inline every image as a display-size data URL, so boards never depend on links that expire
-const CACHE = process.env.INLINE_CACHE || "/private/tmp/claude-501/s/420211594140/scratchpad/inl/cache";
+// signed-in pages of the live app: PETRI_COOKIE = path to a file holding the petri_uid cookie value (never printed)
+const COOKIE = process.env.PETRI_COOKIE ? readFileSync(process.env.PETRI_COOKIE, "utf8").trim() : null;
+const CACHE = process.env.INLINE_CACHE || ".cache/inline";
 mkdirSync(CACHE, { recursive: true });
 const memo = new Map();
 async function rawOf(src) {
@@ -242,7 +244,7 @@ async function rawOf(src) {
   const h = createHash("sha1").update(src).digest("hex").slice(0, 16);
   const f = `${CACHE}/${h}.bin`, tf = `${CACHE}/${h}.type`;
   if (existsSync(f)) return { buf: readFileSync(f), type: readFileSync(tf, "utf8") };
-  const r = await fetch(src); if (!r.ok) throw new Error("fetch " + r.status);
+  const r = await fetch(src, COOKIE && src.startsWith("http://localhost") ? { headers: { cookie: `petri_uid=${COOKIE}` } } : undefined); if (!r.ok) throw new Error("fetch " + r.status);
   const ct = r.headers.get("content-type") || ""; const buf = Buffer.from(await r.arrayBuffer());
   const type = ct.includes("svg") || src.split("?")[0].endsWith(".svg") ? "svg" : ct.includes("png") || src.split("?")[0].endsWith(".png") ? "png" : "jpg";
   writeFileSync(f, buf); writeFileSync(tf, type); return { buf, type };
@@ -288,7 +290,9 @@ paper.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initia
 const browser = await chromium.launch({ channel: "chrome" });
 const results = [];
 for (const j of jobs) {
-  const page = await browser.newPage({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: 1, colorScheme: j.theme || "light" });
+  const ctx = await browser.newContext({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: 1, colorScheme: j.theme || "light" });
+  if (COOKIE) await ctx.addCookies([{ name: "petri_uid", value: COOKIE, domain: "localhost", path: "/" }]);
+  const page = await ctx.newPage();
   await page.goto(j.url, { waitUntil: "networkidle" });
   await page.evaluate(() => { try { localStorage.clear(); } catch {} });
   await page.reload({ waitUntil: "networkidle" });
@@ -297,7 +301,7 @@ for (const j of jobs) {
   if (j.full) { const hh = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)); await page.setViewportSize({ width: j.w, height: hh }); await page.waitForTimeout(300); }
   await page.screenshot({ path: `${process.env.SHOTS || "public/shots"}/${j.shot || j.name.replace(/[^\w-]+/g, "_")}.png` });
   const flat = await page.evaluate(flatten, PUBLIC); const { bg, height } = flat; const regions = []; for (const r of flat.regions) regions.push(await inlineAll(r));
-  await page.close();
+  await ctx.close();
   if (j.replace) { try { await call("delete_nodes", { fileId: j.fileId, nodeIds: [j.replace] }); } catch (e) { console.log("delete failed", j.replace); } }
   const created = await call("create_artboard", { fileId: j.fileId, pageId: j.pageId, name: j.name, styles: { width: `${j.w}px`, height: `${Math.round(j.full ? height : j.h)}px`, backgroundColor: bg, display: "block", position: "relative", overflow: "hidden" } });
   const nodeId = [...created.matchAll(/"id":"([^"]+)","name"/g)].at(-1)?.[1]; if (!nodeId) throw new Error("no artboard id: " + created.slice(0, 300));

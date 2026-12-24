@@ -1,7 +1,7 @@
 // Whiteboards: explanation boards for Paper (answers, the design skill, the flow). Annotations allowed here only.
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowRight, CheckCircle, WarningCircle, Database, FolderSimple, FileText, ArrowsClockwise, Sparkle, FilmSlate, Microphone, PencilSimple, Lightbulb, Play, Rows } from "@phosphor-icons/react";
-import { Ascii, Bars30, Btn, Chip, Cost, D, KIND, KindBars, KindChip, Label, PLogo, PetriMark, Stat, findsList, k, Kind } from "./kit";
+import { ArrowRight, CheckCircle, EnvelopeSimple, WarningCircle, Database, FolderSimple, FileText, ArrowsClockwise, Sparkle, FilmSlate, Microphone, PencilSimple, Lightbulb, Play, Rows } from "@phosphor-icons/react";
+import { Bars30, Btn, Chip, Cost, D, KIND, KindBars, Label, PLogo, PetriMark, Stat, findsList, k, Kind } from "./kit";
 
 const FIND = findsList();
 const one = (kd: Kind) => FIND.find((f) => f.kind === kd)!;
@@ -23,7 +23,7 @@ function Board({ n, title, lead, children, w = 1600 }: { n: string; title: strin
 }
 
 const Box = ({ children, style, dark }: { children: ReactNode; style?: CSSProperties; dark?: boolean }) => (
-  <div style={{ background: dark ? "#0B0C0A" : "#fff", color: dark ? "#F7F7F2" : "#0B0C0A", border: dark ? "none" : "1px solid #E6E4DE", borderRadius: 16, padding: 24, ...style }}>{children}</div>
+  <div style={{ background: dark ? "#447D5D" : "#fff", color: dark ? "#FFFFFF" : "#0B0C0A", border: dark ? "none" : "1px solid #E6E4DE", borderRadius: 16, padding: 24, ...style }}>{children}</div>
 );
 const Q = ({ n, q }: { n: number; q: string }) => (
   <div className="flex items-start gap-3" style={{ marginBottom: 14 }}>
@@ -47,17 +47,22 @@ export function W1() {
     <Board n="W1 · Your questions" title="Straight answers" lead="From the code and the saved files, not from memory.">
       <div className="grid" style={{ gridTemplateColumns: "1fr 1fr 1fr", gap: 24 }}>
         <Box>
-          <Q n={1} q="The landing card only says “breakout”" />
-          <div className="t-body muted">Yes, it makes sense. The card now rotates through four kinds of find, each with its own number and mini chart.</div>
-          <div className="flex flex-col gap-3" style={{ marginTop: 18 }}>
-            {(["breakout", "steady", "rising", "most"] as Kind[]).map((kd) => (
-              <div key={kd} className="flex items-center gap-3">
-                <div style={{ width: 96 }}><KindChip kind={kd} /></div>
-                <KindBars f={one(kd)} w={90} h={26} />
-                <div className="t-small">{kd === "breakout" ? "one video far above their average" : kd === "steady" ? "lands almost every post" : kd === "rising" ? "getting bigger, post after post" : "biggest on your topics"}</div>
+          <Q n={1} q="Only breakouts?" />
+          <div className="t-body muted">Yes. Across the 50 creators measured in three searches, the breakouts carry the signal. The other kinds added no video worth copying.</div>
+          <div className="flex flex-col" style={{ gap: 12, marginTop: 16 }}>
+            {[
+              ["Breakout", "#447D5D", "#fff", "11 found, 10× to 2,922× the creator's own average."],
+              ["Steady", "#F0EFEA", "#0B0C0A", "9 creators. 4 were breakouts already. 4 of the other 5 peaked at 1.2× to 4.2× their average; the fifth failed a check."],
+              ["Rising", "#F0EFEA", "#0B0C0A", "7 creators, none with a breakout. 6 started under 500 views a reel (14 to 64 at the smallest)."],
+              ["Most viewed", "#F0EFEA", "#0B0C0A", "The 6 biggest on getnummo.com were all breakouts already."],
+            ].map(([n, c, fg, d]) => (
+              <div key={n} className="flex items-start" style={{ gap: 12 }}>
+                <div style={{ width: 92, flexShrink: 0 }}><Pill c={c} fg={fg}>{n}</Pill></div>
+                <div className="t-small">{d}</div>
               </div>
             ))}
           </div>
+          <div className="t-small" style={{ marginTop: 14 }}><b>Search:</b> where follower counts come free (TikTok, YouTube), Petri now measures likelier breakouts first. All 11 breakouts had views at least 2.5× their followers.</div>
         </Box>
         <Box>
           <Q n={2} q="Sidebar still said getnummo.com" />
@@ -117,7 +122,7 @@ export function W1() {
             {lanes.map(([p, a]) => <Row key={p} w={[170, 90, 90, 110, 90]} cells={[<span className="flex items-center gap-2"><PLogo p={p} s={14} />{p === "youtube" ? "YouTube" : p === "tiktok" ? "TikTok" : "Instagram"}</span>, a.found, a.onTopic, a.measured, a.usd ? `$${a.usd.toFixed(2)}` : "$0"]} />)}
             <Row w={[170, 90, 90, 110, 90]} cells={[<b>Total</b>, <b>{D.fork.counts.found}</b>, <b>{D.fork.counts.onTopic}</b>, <b>{D.fork.counts.measured} of {D.fork.counts.toMeasure}</b>, <b>${D.fork.spent.toFixed(2)}</b>]} />
           </div>
-          <div className="t-small muted" style={{ marginTop: 12 }}>Finished: 3 breakouts (all TikTok), 1 rising, 0 steady. The 6 YouTube creators measured were thrown away when YouTube failed, so Creators shows 11.</div>
+          <div className="t-small muted" style={{ marginTop: 12 }}>Finished: 3 breakouts, all on TikTok. The 6 YouTube creators measured were thrown away when YouTube failed, so Creators shows 11.</div>
         </Box>
         <div className="flex flex-col" style={{ gap: 24 }}>
           <Box>
@@ -139,16 +144,16 @@ export function W1() {
 
 // ---------------------------------------------------------------- W2 the design skill
 const SW = [
-  ["Forest", "#447D5D", "#fff", "the one action, breakouts"], ["Stone", "#F7F7F2", "#0B0C0A", "the ground"], ["Ink", "#0B0C0A", "#F7F7F2", "text, the stage"],
-  ["Lavender", "#C5C5FB", "#0B0C0A", "steady"], ["Mint", "#9BE3BF", "#0B0C0A", "rising, live"], ["Mint haze", "#E3FFF3", "#1E4234", "done, saved"],
-  ["Warm grey", "#F0EFEA", "#0B0C0A", "quiet fills"], ["Night", "#0F1D17", "#E3FFF3", "waiting stages"], ["Clay", "#B07A52", "#fff", "check first, problems"],
+  ["Forest", "#447D5D", "#fff", "primary: the stage, the action"], ["Stone", "#F7F7F2", "#0B0C0A", "the ground"], ["Ink", "#0B0C0A", "#F7F7F2", "text"],
+  ["Lavender", "#C5C5FB", "#0B0C0A", "one accent field"], ["Mint", "#9BE3BF", "#0B0C0A", "live, on dark"], ["Mint haze", "#E3FFF3", "#1E4234", "done, saved"],
+  ["Warm grey", "#F0EFEA", "#0B0C0A", "quiet fills"], ["White", "#FFFFFF", "#0B0C0A", "cards, panels"], ["Clay", "#B07A52", "#fff", "problems"],
 ];
 export function W2() {
   return (
     <Board n="W2 · The design skill" title="One system, every page" lead="Saved as a skill at ~/.claude/skills/petri-design. Every board follows it.">
       <div className="grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
         {[["Creative", "One memorable moment per page, on familiar app surfaces."], ["Consistent", "Same frame, header, type, buttons, chips on every page."], ["Easy", "One primary action per view. Costs inside the button."], ["Instant value", "The answer first. Real numbers, never placeholders."]].map(([a, b], i) => (
-          <Box key={a} dark={i === 0} style={{ padding: 20 }}><div className="serif" style={{ fontSize: 26 }}>{a}</div><div className="t-small" style={{ marginTop: 6, color: i === 0 ? "#A8A69E" : "#57564F" }}>{b}</div></Box>
+          <Box key={a} dark={i === 0} style={{ padding: 20 }}><div className="serif" style={{ fontSize: 26 }}>{a}</div><div className="t-small" style={{ marginTop: 6, color: i === 0 ? "#E3FFF3" : "#57564F" }}>{b}</div></Box>
         ))}
       </div>
       <div className="grid" style={{ gridTemplateColumns: "1.15fr 1fr", gap: 24 }}>
@@ -162,12 +167,12 @@ export function W2() {
               </div>
             ))}
           </div>
-          <div className="t-small muted" style={{ marginTop: 14 }}>Per view: at most one ink stage, one lavender field, one filled Forest button.</div>
+          <div className="t-small muted" style={{ marginTop: 14 }}>Forest is the primary (brand book p15). Per view: at most one Forest stage, one lavender field, one filled button.</div>
         </Box>
         <Box>
           <Label>Type · three faces</Label>
           <div className="flex flex-col" style={{ gap: 10, marginTop: 14 }}>
-            {[["hero 64", <span className="serif" style={{ fontSize: 52, lineHeight: "54px", fontWeight: 300 }}>What's working</span>], ["title 40", <span className="serif" style={{ fontSize: 40, lineHeight: "46px" }}>Your search</span>], ["head 22", <span className="serif" style={{ fontSize: 22 }}>Why it worked</span>], ["lead 17", <span style={{ fontSize: 17 }}>25 videos worth your time, from 69 on your topics</span>], ["body 15", <span style={{ fontSize: 15 }}>Opens on one line. Twelve seconds. Words on screen.</span>], ["label 11", <span className="t-label">YOUR FINDS · UP NEXT</span>], ["num 13", <span className="mono" style={{ fontSize: 13 }}>2,922× avg · $0.90 · 1:47</span>]].map(([a, b]) => (
+            {[["hero 64", <span className="serif" style={{ fontSize: 52, lineHeight: "54px", fontWeight: 300 }}>What's working</span>], ["title 40", <span className="serif" style={{ fontSize: 40, lineHeight: "46px" }}>Your search</span>], ["head 22", <span className="serif" style={{ fontSize: 22 }}>Why it worked</span>], ["lead 17", <span style={{ fontSize: 17 }}>8 videos broke out, from 69 on your topics</span>], ["body 15", <span style={{ fontSize: 15 }}>Opens on one line. Twelve seconds. Words on screen.</span>], ["label 11", <span className="t-label">YOUR FINDS · UP NEXT</span>], ["num 13", <span className="mono" style={{ fontSize: 13 }}>2,922× avg · $0.90 · 1:47</span>]].map(([a, b]) => (
               <div key={a as string} className="flex items-baseline" style={{ gap: 16, borderTop: "1px solid #EEECE6", paddingTop: 8 }}><span className="mono faint" style={{ fontSize: 11, width: 64, flexShrink: 0 }}>{a}</span>{b}</div>
             ))}
           </div>
@@ -177,14 +182,15 @@ export function W2() {
 
       <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 24 }}>
         <Box>
-          <Label>Four kinds of find · always drawn the same way</Label>
-          <div className="flex flex-col" style={{ gap: 14, marginTop: 14 }}>
-            {(["breakout", "steady", "rising", "most", "check"] as Kind[]).map((kd) => (
-              <div key={kd} className="flex items-center" style={{ gap: 16 }}>
-                <div style={{ width: 110 }}><KindChip kind={kd} /></div>
-                <div style={{ width: 110 }}>{kd !== "check" && kd !== "most" ? <KindBars f={one(kd)} w={100} h={30} /> : <span className="mono faint" style={{ fontSize: 11 }}>{kd === "most" ? "views only" : "no chart"}</span>}</div>
-                <div className="t-small" style={{ flex: 1 }}>{kd === "breakout" ? "A video 5× or more their average. One tall bar." : kd === "steady" ? "8 of their last 10 above half their average (1,000+). Even bars over a dashed line." : kd === "rising" ? "Last 10 posts 1.5× the 10 before. Climbing bars." : kd === "most" ? "Biggest on your topics, whatever their usual." : "Big, but off topic, old or odd. Look before you copy."}</div>
-              </div>
+          <Label>A breakout · always drawn the same way</Label>
+          <div className="flex items-end" style={{ gap: 20, marginTop: 14 }}>
+            <div className="flex items-end gap-2"><span className="serif" style={{ fontSize: 44, lineHeight: "46px", color: "#447D5D" }}>{one("breakout").short}</span><span className="t-small muted" style={{ paddingBottom: 6, lineHeight: "16px" }}>their average<br />views</span></div>
+            <KindBars f={one("breakout")} w={150} h={40} />
+          </div>
+          <div className="t-small muted" style={{ marginTop: 8 }}>The number in Forest, then their recent posts with the one tall bar.</div>
+          <div className="flex flex-col" style={{ gap: 8, marginTop: 16 }}>
+            {["5× or more the creator's own average: the middle of their last 30 posts.", "Their average is 300 views or more, from 5 or more past posts.", "0.5% or more of viewers liked it, and it has at least 1 comment.", "A video that fails a check stays out of sight."].map((t) => (
+              <div key={t} className="flex items-start gap-2 t-small"><CheckCircle size={16} color="#447D5D" style={{ flexShrink: 0, marginTop: 2 }} /><span>{t}</span></div>
             ))}
           </div>
         </Box>
@@ -197,7 +203,7 @@ export function W2() {
             <Btn kind="ghost">Read again</Btn>
           </div>
           <div className="flex flex-wrap items-center" style={{ gap: 8, marginTop: 14 }}>
-            <Chip on count={25}>All</Chip><Chip count={8}>Breakouts</Chip><Chip count={8}>Steady</Chip><Cost v="$0.42" />
+            <Chip on count={FIND.filter((f) => f.kind === "breakout" && f.platform === "instagram").length}><PLogo p="instagram" s={14} white />Instagram</Chip><Chip><EnvelopeSimple size={14} />Has an email</Chip><Cost v="$0.42" />
           </div>
           <div className="flex items-end" style={{ gap: 28, marginTop: 18 }}>
             <Stat n="153" label="videos found" />
@@ -208,18 +214,18 @@ export function W2() {
         </Box>
       </div>
 
-      <Box style={{ marginTop: 24, position: "relative", overflow: "hidden" }} dark>
+      <Box style={{ marginTop: 24 }} dark>
         <div className="flex items-start" style={{ gap: 40 }}>
           <div style={{ width: 360, flexShrink: 0 }}>
-            <Label style={{ color: "#A8A69E" }}>Waiting states · one ASCII drawing per job</Label>
-            <div className="serif" style={{ fontSize: 28, lineHeight: "34px", marginTop: 10 }}>Real work in front, a large faint drawing behind.</div>
-            <div className="t-small" style={{ color: "#A8A69E", marginTop: 10 }}>From the brand's ASCII sets. Few, large, faint, cropped by the edge. Never decoration on a busy page.</div>
+            <Label style={{ color: "#E3FFF3" }}>Waiting states · the real work</Label>
+            <div className="serif" style={{ fontSize: 28, lineHeight: "34px", marginTop: 10 }}>Show the work itself on the Forest stage.</div>
+            <div className="t-small" style={{ color: "#E3FFF3", marginTop: 10 }}>No drawings. White and Mint haze text only, the two the brand book allows on Forest.</div>
           </div>
           <div className="grid flex-1" style={{ gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
-            {[["magnifier", "reading"], ["scope", "searching"], ["hourglass", "measuring"], ["chat", "voicing"], ["record", "rendering"], ["sparkle", "AI shot"], ["stream", "no finds yet"], ["snail", "no creators"], ["star", "results"], ["bell", "needs you"]].map(([a, b]) => (
-              <div key={a} style={{ background: "#151613", borderRadius: 12, height: 116, position: "relative", overflow: "hidden" }}>
-                <img src={`/brand/ascii/${a}-white.png`} alt="" style={{ position: "absolute", width: 150, right: -30, bottom: -30, opacity: 0.35 }} />
-                <span className="mono" style={{ position: "absolute", left: 12, top: 10, fontSize: 11, color: "#E3FFF3" }}>{b}</span>
+            {[["reading", "your site, page by page"], ["searching", "covers as they land"], ["measuring", "each creator's last 30"], ["voicing", "the voice, word by word"], ["rendering", "frames drawing in order"]].map(([a, b]) => (
+              <div key={a} style={{ background: "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,.22)", borderRadius: 12, height: 116, padding: 12, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                <span className="mono" style={{ fontSize: 11, color: "#E3FFF3" }}>{a}</span>
+                <span className="t-small" style={{ color: "#FFFFFF" }}>{b}</span>
               </div>
             ))}
           </div>
@@ -237,10 +243,10 @@ export function W2() {
 
 // ---------------------------------------------------------------- W3 the flow
 const Step = ({ t, d, on, n }: { t: string; d: string; on?: boolean; n: string }) => (
-  <div style={{ flex: 1, background: on ? "#0B0C0A" : "#fff", color: on ? "#F7F7F2" : "#0B0C0A", border: on ? "none" : "1px solid #E6E4DE", borderRadius: 14, padding: 16, minWidth: 0 }}>
-    <div className="mono" style={{ fontSize: 11, color: on ? "#9BE3BF" : "#7C7A72" }}>{n}</div>
+  <div style={{ flex: 1, background: on ? "#447D5D" : "#fff", color: on ? "#FFFFFF" : "#0B0C0A", border: on ? "none" : "1px solid #E6E4DE", borderRadius: 14, padding: 16, minWidth: 0 }}>
+    <div className="mono" style={{ fontSize: 11, color: on ? "#E3FFF3" : "#7C7A72" }}>{n}</div>
     <div style={{ fontWeight: 600, fontSize: 15, marginTop: 4 }}>{t}</div>
-    <div className="t-small" style={{ color: on ? "#A8A69E" : "#57564F", marginTop: 2 }}>{d}</div>
+    <div className="t-small" style={{ color: on ? "#E3FFF3" : "#57564F", marginTop: 2 }}>{d}</div>
   </div>
 );
 export function W3() {
@@ -311,7 +317,6 @@ export function W3() {
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Illustrative:</b> Results (D20, M11): views, clicks, sign-ups and two of the three posted videos. Nothing has been posted yet.</span></div>
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Derived:</b> halfway counts while reading (D04) and searching (D07, M04), taken from the real finals so every total adds up.</span></div>
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Placed by eye:</b> the three boxes on Nummo's home page. The answers in them are real; the home page had no box positions saved.</span></div>
-            <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Counting:</b> filter chips count every kind a creator has, so a breakout who is also steady counts in both. Steady 9 everywhere.</span></div>
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Estimated:</b> the AI shot price on frame 44 ($0.04, about one fal picture). Sarah, Liam, Alice and Will are ElevenLabs library voices shown as samples.</span></div>
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Known gap:</b> the current script still borrows their example (Alex, $5,000) and their hook. The boards show it as it is; rewriting it is your call.</span></div>
             <div className="flex items-start gap-2 t-small"><WarningCircle size={16} color="#B07A52" style={{ flexShrink: 0, marginTop: 2 }} /><span><b>Covers</b> are embedded in Paper, because Instagram links expire on 27 Dec.</span></div>

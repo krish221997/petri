@@ -2,7 +2,7 @@
 // Every step is the same studio (Make.tsx). Numbers come from D.make / D.breakdown; derived ones are noted inline.
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Check, ClosedCaptioning, Copy, DownloadSimple, FilmSlate, FilmStrip, FolderOpen, InstagramLogo, MagicWand, MusicNotes, Pause, PencilSimple, Play, Sparkle, UserFocus, VideoCamera, Waveform } from "@phosphor-icons/react";
-import { Ascii, Btn, D, Label, Stage, still, bdThumb, times, k } from "./kit";
+import { Btn, D, Label, Stage, still, bdThumb, times, k } from "./kit";
 import {
   AskPetri, C, CAPTIONS, ChangeThread, EYEBROW, FIND, FRAMES, HOOK, LINES, MOMENTS, OUR_BEATS, OUR_SECS, PetriSays, SCRIPT_CHARS, SCRIPT_WORDS,
   STATS, Studio, THEIR, THEIR_BEATS, THEIR_SECS, TITLE, UpdateBanner, VIDEO, VOICE, Versions, WORDS, Wave, fmtDay, fmtTime, mb, n2, nz, shortVoice,
@@ -116,7 +116,7 @@ export function MakeTheirs() {
               {RECURS.map(([n, s]) => (
                 <div key={n}>
                   <div className="flex justify-between" style={{ fontSize: 12 }}><span>{n}</span><span className="mono" style={{ color: C.muted }}>{Math.round(s * 100)}%</span></div>
-                  <div style={{ height: 4, borderRadius: 4, background: C.warm, marginTop: 3 }}><div style={{ width: `${s * 100}%`, height: "100%", borderRadius: 4, background: C.ink }} /></div>
+                  <div style={{ height: 4, borderRadius: 4, background: C.warm, marginTop: 3 }}><div style={{ width: `${s * 100}%`, height: "100%", borderRadius: 4, background: C.forest }} /></div>
                 </div>
               ))}
             </div>
@@ -283,7 +283,7 @@ export function MakeScript({ changed }: { changed?: boolean }) {
             return (
               <div key={b.label} style={{ padding: "13px 0 15px", borderTop: `1px solid ${C.line}`, marginTop: i ? 0 : 14 }}>
                 <div className="flex items-center gap-2" style={{ marginBottom: 10 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "20px", padding: "0 8px", borderRadius: 6, background: on ? C.ink : C.warm, color: on ? C.stone : C.ink }}>{b.label}</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "20px", padding: "0 8px", borderRadius: 6, background: on ? C.forest : C.warm, color: on ? "#fff" : C.ink }}>{b.label}</span>
                   <span style={{ fontSize: 13, color: C.muted }}>{INTENT[b.label]}</span>
                   <span className="mono" style={{ marginLeft: "auto", fontSize: 11, color: C.muted }}>{tm(b.start)}–{tm(b.end)}</span>
                   <span className="mono" style={{ fontSize: 11, color: C.faint }}>theirs {tm(t.start)}</span>
@@ -355,7 +355,7 @@ const VOICES: { name: string; st: string; on?: boolean }[] = [
 const HOOK_END = OUR_BEATS[0].end; // 3.6 s
 const HOOK_WORDS = (() => { const ws = HOOK.split(" "); const tot = HOOK.length + 1; let c = 0; return ws.map((w) => { const s = (c / tot) * HOOK_END; c += w.length + 1; return { w, s }; }); })();
 function PlayDot({ on, s = 32, dark }: { on?: boolean; s?: number; dark?: boolean }) {
-  return <span style={{ width: s, height: s, borderRadius: 99, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: on ? (dark ? C.mint : C.ink) : dark ? C.stone : "#fff", border: on || dark ? undefined : `1px solid ${C.strong}` }}>{on ? <Pause size={s * 0.42} weight="fill" color={dark ? C.ink : C.mint} /> : <Play size={s * 0.4} weight="fill" color={C.ink} style={{ marginLeft: 2 }} />}</span>;
+  return <span style={{ width: s, height: s, borderRadius: 99, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: on ? (dark ? C.mint : C.forest) : dark ? C.stone : "#fff", border: on || dark ? undefined : `1px solid ${C.strong}` }}>{on ? <Pause size={s * 0.42} weight="fill" color={dark ? C.ink : "#fff"} /> : <Play size={s * 0.4} weight="fill" color={C.ink} style={{ marginLeft: 2 }} />}</span>;
 }
 
 export function MakeVoice() {
@@ -383,7 +383,6 @@ export function MakeVoice() {
           </div>
         </div>
         <Stage style={{ padding: 28 }}>
-          <Ascii name="chat" size={360} style={{ right: -120, top: -90 }} opacity={0.08} />
           <div className="flex items-center justify-between"><Label style={{ color: C.mint }}>{shortVoice(VOICE.name)} · your hook</Label><span className="mono" style={{ fontSize: 11, color: C.sMuted }}>{HOOK.length} characters · ElevenLabs</span></div>
           <div className="serif" style={{ fontSize: 26, lineHeight: "33px", marginTop: 12, maxWidth: 440 }}>“{HOOK}”</div>
           <div className="flex items-center gap-3" style={{ marginTop: 24 }}>
@@ -814,7 +813,6 @@ export function MakeRendering() {
       actions={<Btn kind="secondary">Stop</Btn>}
       center={<>
         <Stage night style={{ padding: 24, flex: 1 }}>
-          <Ascii name="record" size={500} style={{ right: -170, top: 40 }} opacity={0.09} />
           <div className="flex" style={{ gap: 24, position: "relative" }}>
             <Player w={264} poster={still(DRAWN)} chrome={false}>
               <div style={{ position: "absolute", left: 0, right: 0, top: "58%", bottom: 0, background: "rgba(15,29,23,.82)" }} />

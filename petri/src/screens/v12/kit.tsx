@@ -1,7 +1,9 @@
 // Petri v12 kit: the shared pieces every v12 screen is built from. Follows ~/.claude/skills/petri-design.
 // Data is real (src/screens/v12/data.json, built from Petri's saved files by scratchpad/v12data.mjs).
 import type { CSSProperties, ReactNode } from "react";
-import { CaretDown, CaretUpDown, ChartBar, FilmSlate, House, MagnifyingGlass, Plus, SquaresFour, UsersThree, List as ListIcon, ArrowRight, Check, Sparkle } from "@phosphor-icons/react";
+import { ReelMedia } from "./player";
+import { createPortal } from "react-dom";
+import { CaretDown, CaretUpDown, ChartBar, FilmSlate, House, MagnifyingGlass, Plus, SquaresFour, UsersThree, List as ListIcon, ArrowRight, Check, Sparkle, X as XIcon } from "@phosphor-icons/react";
 import { LOGO } from "../../components/kit";
 import "./v12.css";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -42,7 +44,8 @@ export const usd = (n?: number | null) => (n == null ? "–" : n === 0 ? "" : `$
 export const median = (a: number[]) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); if (!s.length) return 0; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 // ---------------------------------------------------------------- data helpers
-export type Kind = "breakout" | "steady" | "rising" | "most" | "check";
+/** Petri shows one kind of find: a breakout, one video at 5× or more its creator's own average. */
+export type Kind = "breakout";
 export const PLATFORM_NAME: Record<string, string> = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" };
 export const logo = (p: string) => LOGO[p] ?? LOGO[p.replace(/-.*/, "")];
 /** The snapshot the landing always shows (real finds from one search), whatever the person's own data is. */
@@ -53,72 +56,46 @@ export const still = (i: number) => `${D.make?.stillBase ?? "/v12/board/"}${D.ma
 export const bdThumb = (t?: string) => (!t ? "" : D.breakdown?.thumbBase ? `${D.breakdown.thumbBase}${t}` : `/v12/bd/${t.split("/").pop()}`);
 
 /** One find, the way every page draws it. */
-export type Find = { key?: string; also?: Kind[]; kind: Kind; id: string; name: string; handle: string; platform: string; pic?: string | null; followers?: number | null; poster?: string | null; title?: string | null; views?: number | null; over?: number | null; usual?: number | null; hist: number[]; line: string; short: string; secs?: number | null; url?: string | null; reason?: string | null; videoId?: string | null };
+export type Find = { key?: string; also?: Kind[]; kind: Kind; id: string; name: string; handle: string; platform: string; pic?: string | null; followers?: number | null; poster?: string | null; title?: string | null; views?: number | null; over?: number | null; usual?: number | null; hist: number[]; line: string; short: string; secs?: number | null; url?: string | null; reason?: string | null; videoId?: string | null; likes?: number | null; comments?: number | null; shares?: number | null; video?: string | null };
 
+/** Captions some apps send with emoji written out as "\\ud83d\\udcbb": turned back into the emoji. */
+export const unescape = (t?: string | null) => (t ? t.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) : t ?? null);
+
+/** A list from the data, or empty when the server left it out. */
+const L = (x: any): any[] => (Array.isArray(x) ? x : []);
+
+/** Every breakout in the data (D.finds.breakout), the only finds Petri shows. Never list D.videos as finds:
+ *  it also holds videos that failed a check. */
 export function findsList(): Find[] {
-  const F = D.finds;
-  const out: Find[] = [];
-  const vfor = (key: string, best?: string) => (D.videos as any[]).find((v) => v.id === best) ?? (D.videos as any[]).find((v) => v.key === key);
-  for (const b of F.breakout) {
+  return L(D.finds?.breakout).map((b) => {
     const c = creatorOf(b.key); const v = videoOf(b.id);
-    out.push({ kind: "breakout", id: b.id, name: b.name, handle: c?.handle ?? "", platform: b.platform, pic: b.pic, followers: b.followers, poster: b.poster, title: b.title, views: b.views, over: b.over, usual: b.usual, hist: c?.hist ?? [], line: `${times(b.over)} their average`, short: times(b.over), secs: v?.secs, url: b.url, videoId: b.id });
-  }
-  for (const s of F.steady) {
-    const c = creatorOf(s.key); const v = vfor(s.key, s.best);
-    out.push({ kind: "steady", id: "s-" + s.key, name: s.name, handle: s.handle, platform: s.platform, pic: s.pic, followers: s.followers, poster: v?.poster ?? null, title: v?.title ?? null, views: v?.views ?? c?.views ?? null, over: v?.over ?? c?.over ?? null, usual: s.usual, hist: c?.hist ?? s.last ?? [], line: `${s.kept} of last ${s.n} above half their average`, short: `${s.kept}/${s.n}`, secs: v?.secs, url: v?.url ?? s.profile, videoId: v?.id ?? s.best ?? null });
-  }
-  for (const r of F.rising) {
-    const c = creatorOf(r.key); const v = vfor(r.key, r.best);
-    out.push({ kind: "rising", id: "r-" + r.key, name: r.name, handle: r.handle, platform: r.platform, pic: r.pic, followers: r.followers, poster: v?.poster ?? null, title: v?.title ?? null, views: v?.views ?? c?.views ?? null, over: v?.over ?? c?.over ?? null, usual: r.usual, hist: c?.hist ?? r.last ?? [], line: `Last 10 at ${times(r.by)} the 10 before`, short: times(r.by), secs: v?.secs, url: v?.url ?? r.profile, videoId: v?.id ?? r.best ?? null });
-  }
-  for (const m of F.mostViewed) {
-    const c = creatorOf(m.key);
-    out.push({ kind: "most", id: "m-" + m.id, name: m.name, handle: c?.handle ?? "", platform: m.platform, pic: m.pic, followers: m.followers, poster: m.poster, title: m.title, views: m.views, over: m.over, usual: m.usual, hist: c?.hist ?? [], line: `${k(m.views)} views`, short: k(m.views), url: m.url, videoId: m.id });
-  }
-  for (const x of F.check) {
-    const c = creatorOf(x.key); const v = videoOf(x.id);
-    out.push({ kind: "check", id: "c-" + x.id, name: x.name, handle: c?.handle ?? "", platform: x.platform, pic: x.pic, followers: x.followers, poster: x.poster, title: x.title, views: x.views, over: x.over, usual: x.usual, hist: c?.hist ?? [], line: x.reason ?? "Check it first", short: times(x.over), secs: v?.secs, url: x.url, reason: x.reason, videoId: x.id });
-  }
-  // keys for every find, and YouTube's own thumbnail of the real video when Petri kept no poster
-  const lists: [Kind, any[]][] = [["breakout", F.breakout], ["steady", F.steady], ["rising", F.rising], ["most", F.mostViewed], ["check", F.check]];
-  let i = 0;
-  for (const [, l] of lists) for (const x of l) { const f = out[i++]; f.key = x.key; if (!f.poster && f.videoId?.startsWith("yt-")) f.poster = `https://i.ytimg.com/vi/${f.videoId.slice(3)}/hqdefault.jpg`; }
-  return out;
+    // YouTube's own thumbnail of the real video when Petri kept no poster
+    const poster = b.poster || (String(b.id ?? "").startsWith("yt-") ? `https://i.ytimg.com/vi/${String(b.id).slice(3)}/hqdefault.jpg` : null);
+    return { key: b.key, kind: "breakout" as const, id: b.id, name: b.name, handle: c?.handle ?? "", platform: b.platform, pic: b.pic, followers: b.followers, poster, title: unescape(b.title), views: b.views, over: b.over, usual: b.usual, hist: c?.hist ?? [], line: `${times(b.over)} their average`, short: times(b.over), secs: v?.secs, url: b.url, videoId: b.id, likes: v?.likes ?? null, comments: v?.comments ?? null, shares: v?.shares ?? null, video: v?.video ?? null };
+  });
 }
 
-/** The feed: one card per video (its strongest kind wins), the mix first. Chip counts come from this list, so they add up. */
+/** The feed: one card per video that has a cover, in the order the search ranked the breakouts. */
 export function feed(): Find[] {
-  const PRI: Kind[] = ["breakout", "steady", "rising", "most", "check"];
-  const byVideo = new Map<string, Find & { also: Kind[] }>();
-  for (const f of findsList().filter((x) => x.poster)) {
-    const key = f.videoId ?? f.id;
-    const cur = byVideo.get(key);
-    if (!cur) { byVideo.set(key, { ...f, also: [] }); continue; }
-    if (PRI.indexOf(f.kind) < PRI.indexOf(cur.kind)) byVideo.set(key, { ...f, also: [cur.kind, ...cur.also] });
-    else if (!cur.also.includes(f.kind)) cur.also.push(f.kind);
-  }
-  const by: Record<Kind, Find[]> = { breakout: [], steady: [], rising: [], most: [], check: [] };
-  for (const f of byVideo.values()) by[f.kind].push(f);
-  const order: Kind[] = ["breakout", "steady", "breakout", "rising", "most", "breakout", "steady", "check"];
-  const out: Find[] = []; const used = new Set<Find>();
-  while (out.length < byVideo.size) {
-    let added = false;
-    for (const kd of order) { const f = by[kd].find((x) => !used.has(x)); if (f) { used.add(f); out.push(f); added = true; } }
-    if (!added) break;
-  }
-  return out;
+  const seen = new Set<string>();
+  return findsList().filter((f) => { const key = f.videoId ?? f.id; if (!f.poster || seen.has(key)) return false; seen.add(key); return true; });
 }
-export const subOf = (f: Find) => f.kind === "breakout" ? `their average of ${k(f.usual)} views a reel` : f.kind === "steady" ? `recent posts above half their average` : f.kind === "rising" ? `last 10 posts against the 10 before` : f.kind === "most" ? `views on your topics` : (f.reason ?? "check it first");
+/** The breakouts, one card per video: all that What's working and the rail count. */
+export const breakouts = (): Find[] => feed();
+/** Keys of the measured creators behind a breakout: all that Creators lists and the rail counts. */
+export function breakoutKeys(): Set<string> {
+  const have = new Set(L(D.creators).map((c) => c.key));
+  return new Set(L(D.finds?.breakout).map((b) => b.key).filter((key) => have.has(key)));
+}
+/** The line under a breakout's number: the creator's own average it is measured against. */
+export const subOf = (f: Find) => `their average of ${k(f.usual)} views a reel`;
 
-// ---------------------------------------------------------------- kinds
+// ---------------------------------------------------------------- the breakout's colours
 export const KIND: Record<Kind, { name: string; bg: string; fg: string; bar: string; border?: string }> = {
   breakout: { name: "Breakout", bg: "#447D5D", fg: "#FFFFFF", bar: "#447D5D" },
-  steady: { name: "Steady", bg: "#C5C5FB", fg: "#0B0C0A", bar: "#A9A6F2" },
-  rising: { name: "Rising", bg: "#9BE3BF", fg: "#1E4234", bar: "#5FBF8F" },
-  most: { name: "Most viewed", bg: "#0B0C0A", fg: "#F7F7F2", bar: "#0B0C0A" },
-  check: { name: "Check first", bg: "#F6EEE6", fg: "#8A5A3B", bar: "#8A5A3B", border: "#E2CDB8" },
 };
 
+/** Kept for imports only: every find is a breakout, so no screen should show a chip that says so. */
 export function KindChip({ kind, size = "md", style }: { kind: Kind; size?: "sm" | "md"; style?: CSSProperties }) {
   const c = KIND[kind];
   return (
@@ -129,62 +106,47 @@ export function KindChip({ kind, size = "md", style }: { kind: Kind; size?: "sm"
   );
 }
 
-/** The 10-bar signature of a kind, drawn from the creator's real last posts. */
+/** A breakout's 10-bar signature from the creator's real posts: short warm-grey bars, the find one tall Forest bar. */
 export function KindBars({ f, w = 120, h = 40, dark = false, n = 10 }: { f: Find; w?: number; h?: number; dark?: boolean; n?: number }) {
+  if (!f) return null;
   const hist = f.hist.filter(Number.isFinite);
-  let bars = hist.slice(-n);
-  let hi = -1;
-  if (f.kind === "breakout" || f.kind === "check" || f.kind === "most") {
-    const vIdx = f.views ? hist.lastIndexOf(f.views) : -1;
-    const at = vIdx >= 0 ? vIdx : hist.indexOf(Math.max(...hist));
-    const start = Math.max(0, Math.min(at - Math.floor(n / 2), hist.length - n));
-    bars = hist.slice(start, start + n); hi = at - start;
-  }
+  const vIdx = f.views ? hist.lastIndexOf(f.views) : -1;
+  const at = vIdx >= 0 ? vIdx : hist.indexOf(Math.max(...hist));
+  const start = Math.max(0, Math.min(at - Math.floor(n / 2), hist.length - n));
+  let bars = hist.slice(start, start + n);
+  const hi = at - start;
   if (!bars.length) bars = [1];
   const max = Math.max(...bars, f.usual ?? 0) || 1;
   const gap = 3, bw = (w - gap * (bars.length - 1)) / bars.length;
-  const half = f.usual ? (f.usual / 2 / max) * h : 0;
   const base = dark ? "rgba(247,247,242,.22)" : "#DAD8D0";
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: "block", flexShrink: 0 }}>
       {bars.map((v, i) => {
         const bh = Math.max(2, (v / max) * h);
-        let fill = base;
-        if (f.kind === "steady") fill = KIND.steady.bar;
-        if (f.kind === "rising") fill = i >= bars.length - 3 ? KIND.rising.bar : dark ? "rgba(155,227,191,.35)" : "#BFE9D3";
-        if ((f.kind === "breakout" || f.kind === "most") && i === hi) fill = f.kind === "most" ? (dark ? "#F7F7F2" : "#0B0C0A") : KIND.breakout.bar;
-        if (f.kind === "check" && i === hi) fill = KIND.check.bar;
-        return <rect key={i} x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx={Math.min(2, bw / 3)} fill={fill} />;
+        return <rect key={i} x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx={Math.min(2, bw / 3)} fill={i === hi ? KIND.breakout.bar : base} />;
       })}
-      {f.kind === "steady" && half > 0 && <line x1={0} x2={w} y1={h - half} y2={h - half} stroke={dark ? "rgba(247,247,242,.5)" : "#7C7A72"} strokeDasharray="3 3" strokeWidth={1} />}
     </svg>
   );
 }
 
-/** A creator's last 30 posts as thin bars; the found post in Forest. Pass kind + usual to draw
- *  steady (bars over half their usual in lavender, dashed line) or rising (last 10 in mint).
- *  One old giant post would flatten the rest, so non-breakout charts cap at 6x the median. */
-export function Bars30({ hist, mark, w = 180, h = 28, color = "#447D5D", dark = false, kind, usual }: { hist: number[]; mark?: number | null; w?: number; h?: number; color?: string; dark?: boolean; kind?: Kind; usual?: number | null }) {
+/** A creator's last 30 posts as thin bars; the found post in Forest. When the found post is not among
+ *  them, one old giant post would flatten the rest, so the chart caps at 6× the median (or 1.2× their average). */
+export function Bars30({ hist, mark, w = 180, h = 28, color = "#447D5D", dark = false, usual }: { hist: number[]; mark?: number | null; w?: number; h?: number; color?: string; dark?: boolean; usual?: number | null }) {
   const bars = hist.filter(Number.isFinite).slice(-30);
   let at = mark != null ? bars.lastIndexOf(mark) : -1;
   if (mark != null && at < 0) at = bars.indexOf(Math.max(...bars));
   const real = Math.max(...bars, 1);
-  const capped = kind === "steady" || kind === "rising" || at < 0;
+  const capped = at < 0;
   const max = capped ? Math.min(real, Math.max(median(bars) * 6, (usual ?? 0) * 1.2, 1)) : real;
   const gap = 2, bw = Math.max(1.5, (w - gap * (bars.length - 1)) / bars.length);
   const grey = dark ? "rgba(247,247,242,.25)" : "#D6D3CA";
-  const half = kind === "steady" && usual ? Math.min(h, (usual / 2 / max) * h) : 0;
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: "block", flexShrink: 0 }}>
       {bars.map((v, i) => {
         const bh = Math.max(1.5, Math.min(1, v / max) * h);
-        let fill = i === at ? color : grey;
-        if (kind === "steady" && usual) fill = v >= usual / 2 ? KIND.steady.bar : grey;
-        if (kind === "rising") fill = i >= bars.length - 10 ? KIND.rising.bar : i >= bars.length - 20 ? (dark ? "rgba(155,227,191,.35)" : "#CFEFDD") : grey;
         const cut = v > max;
-        return <g key={i}><rect x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx={1} fill={fill} />{cut && <rect x={i * (bw + gap)} y={3} width={bw} height={2} fill={dark ? "#0B0C0A" : "#fff"} />}</g>;
+        return <g key={i}><rect x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx={1} fill={i === at ? color : grey} />{cut && <rect x={i * (bw + gap)} y={3} width={bw} height={2} fill={dark ? "#0B0C0A" : "#fff"} />}</g>;
       })}
-      {half > 0 && <line x1={0} x2={w} y1={h - half} y2={h - half} stroke={dark ? "rgba(247,247,242,.5)" : "#7C7A72"} strokeDasharray="3 3" strokeWidth={1} />}
     </svg>
   );
 }
@@ -194,7 +156,7 @@ export function Btn({ children, kind = "primary", size = "md", cost, icon, arrow
   const h = size === "sm" ? 32 : size === "lg" ? 48 : 40;
   const pad = size === "sm" ? 12 : size === "lg" ? 20 : 16;
   const base: CSSProperties = { height: h, padding: `0 ${pad}px`, borderRadius: 10, fontSize: size === "sm" ? 13 : 14, fontWeight: 500, lineHeight: "20px", width: full ? "100%" : undefined };
-  const look: CSSProperties = kind === "primary" ? { background: "#447D5D", color: "#fff" }
+  const look: CSSProperties = kind === "primary" ? { background: "var(--btnBg)", color: "var(--btnFg)" }
     : kind === "secondary" ? (dark ? { background: "rgba(247,247,242,.06)", color: "#F7F7F2", border: "1px solid rgba(247,247,242,.22)" } : { background: "#fff", color: "#0B0C0A", border: "1px solid #D6D3CA" })
     : { background: "transparent", color: dark ? "#F7F7F2" : "#0B0C0A" };
   return (
@@ -218,7 +180,7 @@ export function Chip({ children, on, count, onClick, dark, style }: { children: 
 export const Label = ({ children, style, className = "" }: { children: ReactNode; style?: CSSProperties; className?: string }) => <div className={`t-label faint ${className}`} style={style}>{children}</div>;
 export const Cost = ({ v, style }: { v: string; style?: CSSProperties }) => (v ? <span className="mono" style={{ fontSize: 12, color: "#57564F", ...style }}>{v}</span> : null);
 export function Stat({ n, label, dark, size = "big" }: { n: ReactNode; label: ReactNode; dark?: boolean; size?: "big" | "head" }) {
-  return (<div><div className={size === "big" ? "t-big" : "t-head"}>{n}</div><div className="t-small" style={{ color: dark ? "#A8A69E" : "#57564F", marginTop: 2 }}>{label}</div></div>);
+  return (<div><div className={size === "big" ? "t-big" : "t-head"}>{n}</div><div className="t-small" style={{ color: dark ? "var(--sMuted)" : "#57564F", marginTop: 2 }}>{label}</div></div>);
 }
 export const Dot = ({ c = "#447D5D", s = 7 }: { c?: string; s?: number }) => <span style={{ width: s, height: s, borderRadius: 99, background: c, display: "inline-block", flexShrink: 0 }} />;
 export const PLogo = ({ p, s = 16, white }: { p: string; s?: number; white?: boolean }) => <img src={white ? (LOGO[p + "W"] ?? logo(p)) : logo(p)} alt="" style={{ width: s, height: s, objectFit: "contain", flexShrink: 0 }} />;
@@ -235,47 +197,91 @@ export const Stage = ({ children, night, style, className = "" }: { children: Re
 export const Card = ({ children, style, className = "" }: { children: ReactNode; style?: CSSProperties; className?: string }) => <div className={`card ${className}`} style={style}>{children}</div>;
 
 // ---------------------------------------------------------------- reel cover
-export function Cover({ f, w = 160, chip = true, views = true, radius = 12, style }: { f: Find; w?: number; chip?: boolean; views?: boolean; radius?: number; style?: CSSProperties }) {
+/** A find's 9:16 cover: platform logo, views. No kind chip (every find is a breakout); `chip` is ignored, kept for callers. */
+export function Cover({ f, w = 160, views = true, radius = 12, style }: { f: Find; w?: number; chip?: boolean; views?: boolean; radius?: number; style?: CSSProperties }) {
   const h = Math.round((w * 16) / 9);
   return (
     <div style={{ width: w, height: h, borderRadius: radius, overflow: "hidden", position: "relative", background: "#1B1B19", flexShrink: 0, ...style }}>
       {f.poster && <img src={f.poster} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 62%, rgba(0,0,0,.7) 100%)" }} />
       <div style={{ position: "absolute", left: 8, top: 8 }}><PLogo p={f.platform} s={14} white /></div>
-      {chip && <div style={{ position: "absolute", right: 8, top: 8 }}><KindChip kind={f.kind} size="sm" /></div>}
       {views && f.views != null && <div className="mono" style={{ position: "absolute", left: 8, bottom: 8, color: "#fff", fontSize: 11 }}>{k(f.views)} views</div>}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- the phone (landing + What's working)
-export function Phone({ f, w = 320, children, next, video }: { f: Find; w?: number; children?: ReactNode; next?: Find | null; video?: string | null }) {
+/** No kind chip on the screen (every find is a breakout); `chip` is ignored, kept for callers. */
+/** The video's real likes, comments and shares, down the side of a reel like the apps show them. A count the
+ *  platform keeps private shows the icon alone. */
+export function ReelCounts({ f, size = 24 }: { f: Pick<Find, "likes" | "comments" | "shares">; size?: number }) {
+  const icon = (d: string) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><path d={d} /></svg>;
+  const rows: [string, number | null | undefined, string][] = [
+    ["M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", f.likes, "likes"],
+    ["M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z", f.comments, "comments"],
+    ["M21 3 3 10.5l7 2.5 2.5 7z", f.shares, "shares"],
+  ];
+  return <>{rows.map(([d, n, label]) => (
+    <div key={label} title={n != null ? `${n.toLocaleString("en-US")} ${label}` : `${label} not public`} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, color: "#fff", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
+      {icon(d)}
+      {n != null && <span className="mono" style={{ fontSize: 11, lineHeight: "14px", fontWeight: 500 }}>{k(n)}</span>}
+    </div>
+  ))}</>;
+}
+
+/** A reel the way the apps show it: the video playing (with sound, play and pause) when `play` is on, the
+ *  creator's real likes, comments and shares down the side, the caption at the foot. */
+export function Phone({ f, w = 320, children, next, play }: { f: Find; w?: number; children?: ReactNode; next?: Find | null; play?: boolean; chip?: boolean }) {
   const h = Math.round(w * 2.03);
+  const box = { w: w - 20, h: h - 20 };
+  const over: CSSProperties = { pointerEvents: "none", zIndex: 2 };
   return (
     <div className="float" style={{ width: w, height: h, borderRadius: 48, background: "#0B0C0A", padding: 10, position: "relative", flexShrink: 0 }}>
-      <div style={{ width: "100%", height: "100%", borderRadius: 38, overflow: "hidden", position: "relative", background: "#1B1B19" }}>
-        {f.poster && <img src={f.poster} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
-        {video && <video key={video} src={video} autoPlay muted loop playsInline onError={(e) => ((e.target as HTMLVideoElement).style.display = "none")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)" }} />
-        <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", width: 96, height: 28, borderRadius: 20, background: "#000" }} />
-        <div className="mono" style={{ position: "absolute", top: 15, left: 26, color: "#fff", fontSize: 13, fontWeight: 500 }}>9:41</div>
-        <div style={{ position: "absolute", top: 52, left: 18, color: "#fff", fontSize: 18, fontWeight: 600 }}>Reels</div>
-        <div style={{ position: "absolute", top: 52, right: 16 }}><KindChip kind={f.kind} size="sm" /></div>
-        <div style={{ position: "absolute", right: 12, bottom: 110, display: "flex", flexDirection: "column", alignItems: "center", gap: 16, color: "#fff" }}>
-          {[["♥", f.views ? k(Math.round((f.views ?? 0) * 0.03)) : ""], ["💬", ""], ["➤", ""]].map(([g], i) => (
-            <div key={i} style={{ width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, opacity: 0.95 }}>{i === 0 ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg> : i === 1 ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" /></svg> : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><path d="M21 3 3 10.5l7 2.5 2.5 7z" /></svg>}</div>
-          ))}
+      <div style={{ width: "100%", height: "100%", borderRadius: 38, overflow: "hidden", position: "relative", background: "#1B1B19", isolation: "isolate" }}>
+        {play ? <ReelMedia key={f.videoId ?? f.id} v={{ id: f.videoId ?? f.id, platform: f.platform, video: f.video, url: f.url, poster: f.poster }} box={box} top={48} />
+          : f.poster && <img src={f.poster} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
+        <div style={{ ...over, position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,.78) 100%)" }} />
+        <div style={{ ...over, position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", width: 96, height: 28, borderRadius: 20, background: "#000", zIndex: 4 }} />
+        <div className="mono" style={{ ...over, position: "absolute", top: 15, left: 26, color: "#fff", fontSize: 13, fontWeight: 500, zIndex: 4 }}>9:41</div>
+        <div style={{ ...over, position: "absolute", top: 52, left: 18, color: "#fff", fontSize: 18, fontWeight: 600 }}>Reels</div>
+        <div style={{ ...over, position: "absolute", right: 10, bottom: 104, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, color: "#fff", zIndex: 4 }}>
+          <ReelCounts f={f} />
           <Avatar src={f.pic} s={30} name={f.name} />
         </div>
-        <div style={{ position: "absolute", left: 16, right: 64, bottom: 22, color: "#fff" }}>
+        <div style={{ ...over, position: "absolute", left: 16, right: 64, bottom: 22, color: "#fff" }}>
           <div className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 600 }}><Avatar src={f.pic} s={22} name={f.name} /><span className="clamp1">{f.handle || f.name}</span><span style={{ border: "1px solid rgba(255,255,255,.7)", borderRadius: 6, padding: "0 6px", fontSize: 11, lineHeight: "18px" }}>Follow</span></div>
           <div className="clamp2" style={{ fontSize: 12, lineHeight: "16px", marginTop: 8, opacity: 0.92 }}>{f.title}</div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, background: "rgba(255,255,255,.25)" }}><div style={{ width: "38%", height: "100%", background: "#fff" }} /></div>
         {children}
       </div>
-      {next && <div style={{ position: "absolute", left: 0, right: 0, top: h + 18, height: 120, borderRadius: "48px 48px 0 0", background: "#0B0C0A", padding: "10px 10px 0", boxShadow: "0 -1px 0 rgba(247,247,242,.12)" }}><div style={{ width: "100%", height: "100%", borderRadius: "38px 38px 0 0", overflow: "hidden", position: "relative" }}>{next.poster && <img src={next.poster} alt="" style={{ width: "100%", height: 400, objectFit: "cover", objectPosition: "top", opacity: 0.75 }} />}<div style={{ position: "absolute", top: 14, right: 14 }}><KindChip kind={next.kind} size="sm" /></div></div></div>}
+      {next && <div style={{ position: "absolute", left: 0, right: 0, top: h + 18, height: 120, borderRadius: "48px 48px 0 0", background: "#0B0C0A", padding: "10px 10px 0", boxShadow: "0 -1px 0 rgba(247,247,242,.12)" }}><div style={{ width: "100%", height: "100%", borderRadius: "38px 38px 0 0", overflow: "hidden", position: "relative" }}>{next.poster && <img src={next.poster} alt="" style={{ width: "100%", height: 400, objectFit: "cover", objectPosition: "top", opacity: 0.75 }} />}</div></div>}
     </div>
+  );
+}
+
+/** A video record (D.videos) as a reel the Phone can play. */
+export function reelOf(v: any, creator?: { name?: string; handle?: string; pic?: string | null }): Find {
+  return { kind: "breakout", id: v.id, videoId: v.id, name: creator?.name ?? v.name ?? v.handle ?? "", handle: creator?.handle ?? v.handle ?? "", platform: v.platform, pic: creator?.pic ?? v.pic ?? null,
+    poster: v.poster ?? null, title: unescape(v.title ?? v.caption ?? null), views: v.views ?? null, url: v.url ?? null, video: v.video ?? null, likes: v.likes ?? null, comments: v.comments ?? null, shares: v.shares ?? null,
+    hist: [], line: "", short: "", secs: v.secs ?? null };
+}
+
+/** Watch one video: the Phone, playing with sound, over a dimmed page. Escape, the dim or the X closes it. */
+export function Watch({ f, onClose }: { f: Find; onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [onClose]);
+  const w = Math.min(360, Math.round((window.innerHeight - 96) / 2.03), window.innerWidth - 48);
+  return createPortal(
+    <div className="v12" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 200, minHeight: 0, background: "rgba(11,12,10,.72)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ position: "relative" }}>
+        <Phone f={f} w={w} play />
+        <button type="button" aria-label="Close" onClick={onClose} style={{ position: "absolute", right: -52, top: 0, width: 40, height: 40, borderRadius: 99, border: 0, background: "#fff", color: "#0B0C0A", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><XIcon size={18} /></button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -294,7 +300,20 @@ export function Browser({ url, status, children, w, h, style }: { url: string; s
 }
 
 // ---------------------------------------------------------------- the app frame (desktop)
-export type Nav = "read" | "search" | "searching" | "working" | "creators" | "make" | "results" | "sites" | "none";
+export type Nav = "read" | "search" | "searching" | "working" | "creators" | "make" | "results" | "sites" | "look" | "none";
+
+/** Your look (the app's design files and screens), for the rail: read once per page load, updated by /look. */
+let lookState: { read: boolean; screens: number } | null = null;
+let lookAsked = false;
+export function setLookState(l: any) { lookState = { read: !!l?.palette?.length, screens: l?.screens?.length ?? 0 }; ver++; subs.forEach((f) => f()); }
+function useLookState() {
+  useEffect(() => {
+    if (PROTO || lookAsked) return;
+    lookAsked = true;
+    fetch("/api/look", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).then((l) => { if (l) setLookState(l); }).catch(() => undefined);
+  }, []);
+  return lookState;
+}
 
 const BADGE = ["#0B0C0A", "#1E3A8A", "#447D5D", "#B07A52", "#5B4FD6", "#1E4234"];
 export function SiteBadge({ host, size = 32 }: { host: string; size?: number }) {
@@ -326,10 +345,12 @@ export function Rail({ nav, host, reading, switcher }: { nav: Nav; host?: string
   const readingNow = reading ?? (!PROTO && D.status?.read === "running");
   const searchingNow = PROTO ? nav === "searching" : D.status?.search === "running";
   const hasFinds = PROTO ? !["read", "search", "searching"].includes(nav) && !reading : (D.videos?.length ?? 0) > 0;
-  const total = hasFinds ? feed().length : null;
+  const total = hasFinds ? breakouts().length || null : null;
+  const people = hasFinds ? breakoutKeys().size || null : null;
   const conns: string[] = PROTO ? ["youtube", "apify", "firecrawl", "elevenlabs", "fal"] : (D.me?.connections ?? []).map((c: any) => c.platform);
   const shown = [...new Set(conns.map((p) => (p === "youtube-data" ? "youtube" : p === "higgsfield-ai" ? "higgsfield" : p)))].filter((p) => !!logo(p));
   const spent = (D.sites as any[] ?? []).reduce((a, s) => a + (s.spent || 0), 0);
+  const look = useLookState();
   return (
     <aside className="v12-rail" style={{ position: PROTO ? "absolute" : "fixed", left: 0, top: 0, bottom: 0, width: 248, background: "#fff", borderRight: "1px solid #E6E4DE", display: "flex", flexDirection: "column", padding: "18px 14px 14px", zIndex: 20, overflowY: "auto" }}>
       <Link to={to("/")} className="flex items-center gap-2" style={{ padding: "0 6px", height: 32, textDecoration: "none", color: "inherit" }}>
@@ -350,11 +371,12 @@ export function Rail({ nav, host, reading, switcher }: { nav: Nav; host?: string
         <Label style={{ padding: "0 10px 6px" }}>Set up</Label>
         <NavRow href="/read" label="Read your site" on={nav === "read"} done={!readingNow && (site.pages > 0 || hasFinds)} live={readingNow} count={readingNow ? null : site.pages ? `${site.pages} pages` : null} />
         <NavRow href={searchingNow ? "/searching" : "/search"} label="Your search" on={nav === "search" || nav === "searching"} done={hasFinds && !searchingNow} live={searchingNow} count={searchingNow ? "running" : null} />
+        <NavRow href="/look" label="Your look" on={nav === "look"} done={!!look?.read} count={look?.screens ? `${look.screens} screens` : null} />
       </div>
       <div style={{ marginTop: 18 }}>
         <Label style={{ padding: "0 10px 6px" }}>Your finds</Label>
         <NavRow href="/working" icon={<SquaresFour size={17} />} label="What's working" on={nav === "working"} count={total} />
-        <NavRow href="/creators" icon={<UsersThree size={17} />} label="Creators" on={nav === "creators"} count={hasFinds ? D.creators.length : null} />
+        <NavRow href="/creators" icon={<UsersThree size={17} />} label="Creators" on={nav === "creators"} count={people} />
         <NavRow href="/make" icon={<FilmSlate size={17} />} label="Make yours" on={nav === "make"} count={PROTO ? (hasFinds ? 1 : null) : D.makes?.length || null} />
         <NavRow href="/results" icon={<ChartBar size={17} />} label="Results" on={nav === "results"} />
       </div>
@@ -386,12 +408,12 @@ export function Header({ eyebrow, title, lead, actions, style }: { eyebrow?: Rea
   );
 }
 
-/** Desktop page: rail + content column. */
-export function Frame({ nav, host, reading, switcher, children, wide, pad = 40 }: { nav: Nav; host?: string; reading?: boolean; switcher?: boolean; children: ReactNode; wide?: boolean; pad?: number }) {
+/** Desktop page: rail + content, using the full width of the screen. */
+export function Frame({ nav, host, reading, switcher, children, pad = 40 }: { nav: Nav; host?: string; reading?: boolean; switcher?: boolean; children: ReactNode; wide?: boolean; pad?: number }) {
   return (
     <div className="v12" style={{ paddingLeft: 248, position: "relative", minHeight: "100vh" }}>
       <Rail nav={nav} host={host} reading={reading} switcher={switcher} />
-      <main style={{ padding: `32px ${pad}px 48px`, maxWidth: wide ? "none" : 1180 + pad * 2 }}>{children}</main>
+      <main style={{ padding: `32px ${pad}px 48px` }}>{children}</main>
     </div>
   );
 }
@@ -418,7 +440,7 @@ export function MFrame({ children, tabs, tab, title, bottom, dark, top = true, h
       {tabs && (
         <div className="flex" style={{ position: pos, left: 0, right: 0, bottom: 0, height: 64, zIndex: 30, paddingBottom: PROTO ? 0 : "env(safe-area-inset-bottom)", background: dark ? "#0B0C0A" : "#fff", borderTop: dark ? "1px solid rgba(247,247,242,.1)" : "1px solid #E6E4DE" }}>
           {([["working", "Finds", <SquaresFour size={20} />], ["creators", "Creators", <UsersThree size={20} />], ["make", "Make", <FilmSlate size={20} />], ["results", "Results", <ChartBar size={20} />]] as const).map(([id, l, ic]) => (
-            <Link key={id} to={to("/" + id)} className="flex flex-1 flex-col items-center justify-center gap-1" style={{ color: tab === id ? (dark ? "#9BE3BF" : "#447D5D") : dark ? "#A8A69E" : "#7C7A72", fontSize: 11, fontWeight: 600, textDecoration: "none" }}>{ic}{l}</Link>
+            <Link key={id} to={to("/" + id)} className="flex flex-1 flex-col items-center justify-center gap-1" style={{ color: tab === id ? (dark ? "var(--sGood)" : "#447D5D") : dark ? "var(--sMuted)" : "#7C7A72", fontSize: 11, fontWeight: 600, textDecoration: "none" }}>{ic}{l}</Link>
           ))}
         </div>
       )}

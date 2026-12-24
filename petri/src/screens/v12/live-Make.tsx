@@ -4,11 +4,11 @@
 import { useEffect, useRef } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight } from "@phosphor-icons/react";
-import { Ascii, Btn, Cover, Frame, Header, Label, MFrame, Pick, Stage, times, to, useD } from "./kit";
+import { Btn, Cover, Frame, Header, Label, MFrame, Pick, Stage, times, to, useD } from "./kit";
 import { useLive } from "./live";
 import { C, tm } from "./Make";
 import type { LiveRoute } from "./app-routes";
-import { MK, enc, fmtDay, isStep, safeId, startFinds, stopAudio, useMake, useWinW, STEP_LIST, type StepKey } from "./live-MakeKit";
+import { MK, enc, fmtDay, isStep, safeId, startFinds, stepName, stopAudio, useMake, useWinW, STEP_LIST, type StepKey } from "./live-MakeKit";
 import { BoardStep, IdeaStep, ScriptStep, TheirsStep, VideoStep, VoiceStep } from "./live-MakeSteps";
 
 // ---------------------------------------------------------------- one make
@@ -40,7 +40,7 @@ function MakePage() {
 }
 
 // ---------------------------------------------------------------- the list
-type MakeRow = { id: string; from: string | null; title: string | null; step: StepKey; videos: number; updatedAt: string | null; name?: string | null; poster?: string | null; over?: number | null; platform?: string | null; theirSecs?: number | null; still?: string | null; secs?: number | null; frames?: number };
+type MakeRow = { id: string; from: string | null; title: string | null; step: StepKey; film?: boolean; videos: number; updatedAt: string | null; name?: string | null; poster?: string | null; over?: number | null; platform?: string | null; theirSecs?: number | null; still?: string | null; secs?: number | null; frames?: number };
 const reached = (r: MakeRow) => STEP_LIST.findIndex((s) => s.id === r.step);
 const hrefOf = (r: MakeRow) => to(`/make/${enc(r.from ?? r.id)}`);
 
@@ -66,7 +66,7 @@ function MakeCard({ r, phone }: { r: MakeRow; phone?: boolean }) {
         {r.name && <div className="t-label" style={{ color: C.mint }}>Like {r.name}'s{r.over != null ? ` · ${times(r.over)} their average` : ""}</div>}
         <div className="serif" style={{ fontSize: phone ? 26 : 32, lineHeight: phone ? "32px" : "38px", marginTop: 10 }}>{r.title ?? "Not written yet"}</div>
         <div className="flex items-center" style={{ gap: phone ? 10 : 18, marginTop: 18, flexWrap: "wrap" }}>
-          {STEP_LIST.map((s, i) => <span key={s.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 500, color: i <= n ? C.stone : C.sMuted }}><DarkStep done={i <= n} n={i + 1} />{phone ? s.short : s.label}</span>)}
+          {STEP_LIST.map((s, i) => <span key={s.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 500, color: i <= n ? C.stone : C.sMuted }}><DarkStep done={i <= n} n={i + 1} />{stepName(s.id, !!r.film, phone)}</span>)}
         </div>
         <div className="mono" style={{ fontSize: 12, color: C.sMuted, marginTop: 16 }}>{r.videos ? `v${r.videos} ready · ` : ""}{r.frames ? `${r.frames} frames · ` : ""}{r.updatedAt ? `changed ${fmtDay(r.updatedAt)}` : ""}</div>
       </div>
@@ -91,8 +91,8 @@ function Starts({ phone }: { phone?: boolean }) {
   return (
     <div style={{ marginTop: phone ? 24 : 36 }}>
       <div className="flex items-end justify-between" style={{ marginBottom: 14 }}>
-        <div><Label>Start from a find</Label><div className="t-small muted" style={{ marginTop: 6 }}>Videos that worked on your topics, each ready to make yours</div></div>
-        <span className="t-tiny faint">{shown.length} of {finds.length}</span>
+        <div><Label>Start from a find</Label><div className="t-small muted" style={{ marginTop: 6 }}>Breakouts on your topics, each ready to make yours</div></div>
+        <span className="t-tiny faint" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>{shown.length} of {finds.length}</span>
       </div>
       <div style={phone ? { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 } : { display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${w}px, 1fr))`, gap: 16 }}>
         {shown.map((f) => (
@@ -111,7 +111,6 @@ function EmptyMakes({ phone }: { phone?: boolean }) {
   const nav = useNavigate();
   return (
     <div className="card" style={{ position: "relative", overflow: "hidden", padding: phone ? 24 : 40, minHeight: 240, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
-      <Ascii name="stream" tone="ink" size={420} style={{ right: -120, top: -80 }} opacity={0.08} />
       <div className="serif" style={{ fontSize: 28, lineHeight: "35px", position: "relative", maxWidth: 440 }}>Nothing in the making yet.</div>
       <div style={{ position: "relative" }}><Btn arrow onClick={() => nav(to("/working"))}>See what's working</Btn></div>
     </div>

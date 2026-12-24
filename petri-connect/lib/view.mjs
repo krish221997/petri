@@ -8,9 +8,10 @@ import { readJson, safe } from "./files.mjs";
 import { jobFor, view as jobView } from "./jobs.mjs";
 import { cachedScan, runningScan } from "../pipelines/scan.mjs";
 import { getBrief } from "../pipelines/brief.mjs";
-import { plainError, savedSpace, spaceState } from "../pipelines/space.mjs";
+import { plainError, savedSpace, shownSpace, spaceState } from "../pipelines/space.mjs";
 import { findsOf } from "../pipelines/finds.mjs";
 import { hookOf, linesOf, sigOf, voiceFits } from "../pipelines/make.mjs";
+import { routeOf } from "../pipelines/board.mjs";
 
 const vid = (v) => ({ id: v.id, platform: v.platform, handle: v.handle, name: v.name, title: v.title, caption: (v.caption || "").slice(0, 400), views: v.views, likes: v.likes, comments: v.comments, shares: v.shares, saves: v.saves ?? v.collects ?? null, plays: v.plays ?? null, lr: v.lr, posted: v.posted, secs: v.secs, poster: v.poster, url: v.url, usual: v.usual, over: v.over, others: v.others, status: v.status, flag: v.flag, ai: v.ai, format: v.format, hook: v.hook, sells: v.sells, fit: v.fit, key: v.key, video: v.video ?? null });
 const cre = (c) => ({ key: c.key, platform: c.platform, handle: c.handle, name: c.name, pic: c.pic, followers: c.followers, country: c.country, profile: c.profile, url: c.url ?? null, bio: (c.bio || "").replace(/([A-Z0-9])[A-Z0-9._%+-]*@([A-Z0-9.-]+\.[A-Z]{2,})/gi, "$1•••@$2").slice(0, 200), hasEmail: !!c.email, emailFrom: c.emailFrom || null, usual: c.usual, n: c.n, hist: c.hist, best: c.best, over: c.over, status: c.status, flag: c.flag, lr: c.lr, views: c.views });
@@ -58,23 +59,27 @@ export function sitesOf(uid, current) {
   return out.sort((a, b) => (a.host === current ? -1 : b.host === current ? 1 : time(b) - time(a)));
 }
 
-/** The makes this person started, newest first, each with how far it got. */
-export function makesOf(uid) {
+/** The makes this person started, newest first, each with how far it got. With `host`, only the makes of
+ *  videos found for that site (each site shows its own; a make whose video is in no saved search shows nowhere). */
+export function makesOf(uid, host) {
   const dir = `${DATA}make/${safe(uid)}/`;
   const vids = videoIndex(uid);
   return files(dir).map((f) => {
     const m = readJson(dir + f, {});
     const id = f.replace(/\.json$/, "");
-    const step = m.videos?.length ? "video" : m.board?.frames?.length ? "storyboard" : m.voice ? "voice" : m.script?.beats?.length ? "script" : m.idea ? "idea" : "theirs";
+    const route = routeOf(m, readJson(`${DATA}breakdowns/${safe(uid)}/${safe(id)}.json`, null));
+    // a storyboard drawn for another route (drawn frames for a video you film) isn't this make's storyboard
+    const fits = !m.board?.route || m.board.route === route;
+    const step = m.videos?.length ? "video" : fits && m.board?.frames?.length ? "storyboard" : (route === "film" ? m.you : m.voice) ? "voice" : m.script?.beats?.length ? "script" : m.idea ? "idea" : "theirs";
     const t = theirsIn(vids, m.from ?? id);
     const b = m.board ?? {};
     return {
-      id, from: m.from ?? null, title: m.script?.title ?? null, step, videos: m.videos?.length ?? 0, updatedAt: m.updatedAt ?? (existsSync(dir + f) ? statSync(dir + f).mtime.toISOString() : null),
+      id, from: m.from ?? null, host: t?.host ?? null, title: m.script?.title ?? null, step, film: route === "film", videos: m.videos?.length ?? 0, updatedAt: m.updatedAt ?? (existsSync(dir + f) ? statSync(dir + f).mtime.toISOString() : null),
       // for the Make yours list: their cover and creator, your first still, your latest video's length
       name: t?.name ?? null, poster: t?.poster ?? null, over: t?.over ?? null, platform: t?.platform ?? null, theirSecs: b.theirs?.secs ?? t?.secs ?? null,
-      still: b.sig && b.stills?.length ? `/api/make/board/${encodeURIComponent(id)}/${b.sig}/${b.stills[0]}` : null, secs: m.videos?.at(-1)?.secs ?? null, frames: b.frames?.length ?? 0,
+      still: fits && b.sig && b.stills?.length ? `/api/make/board/${encodeURIComponent(id)}/${b.sig}/${b.stills[0]}` : null, secs: m.videos?.at(-1)?.secs ?? null, frames: fits ? b.frames?.length ?? 0 : 0,
     };
-  }).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  }).filter((m) => host === undefined || m.host === host).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
 
 /** Every video in every one of the person's sites, by id, with its creator: a make can come from any site. */
@@ -117,8 +122,9 @@ export function viewOf(uid, host, { at } = {}) {
   const scan = host ? cachedScan(uid, host) : null;
   const brief = scan ? getBrief(uid, host, scan) : null;
   const state = host ? spaceState(uid, host) : { status: "none", job: null, data: null };
-  const space = host ? searchAt(uid, host, at) : null;
-  const finds = space ? findsOf(space) : null;
+  // breakouts are the only finds; a search saved before 24 Dec loses its plan.finds and its check count here
+  const space = host ? shownSpace(searchAt(uid, host, at)) : null;
+  const finds = space?.finds ?? null;
   const reading = host ? runningScan(uid, host) : null;
   return {
     live: true, host: host ?? null, at: space?.builtAt ?? null,
@@ -129,8 +135,8 @@ export function viewOf(uid, host, { at } = {}) {
     search: space && { plan: space.plan, quote: space.quote, rule: space.rule, apps: appsOf(space), counts: space.counts, spent: space.spent, builtAt: space.builtAt, stopped: !!space.stopped, terms: space.terms, dropped: (space.dropped || []).slice(0, 40) },
     videos: (space?.videos ?? []).map(vid),
     creators: Object.values(space?.creators ?? {}).map(cre),
-    finds: finds ?? { breakout: [], steady: [], rising: [], mostViewed: [], check: [], counts: {} },
-    makes: makesOf(uid),
+    finds: finds ?? { breakout: [], counts: { breakout: 0 } },
+    makes: makesOf(uid, host ?? null),
     make: null, breakdown: null, bdThumbs: [],
   };
 }
@@ -148,10 +154,13 @@ export function makeViewOf(uid, id) {
   const ideaAt = m.idea?.editedAt ?? m.idea?.at ?? null;
   const last = m.videos?.at(-1);
   const media = (f) => (f ? `/api/media/${f}` : null);
+  const route = routeOf(m, bd);
+  // the voice every frame is timed to: the person's own recording when they film themselves, else the made voice
+  const spine = route === "film" ? m.you?.file : m.voice?.file;
   return {
     make: {
       id, from: m.from, idea: m.idea ?? null, script: m.script ?? null, voice: m.voice ? { id: m.voice.id, name: m.voice.name, chars: m.voice.chars, file: m.voice.file, text: m.voice.text, src: media(m.voice.file), secs: m.voice.secs ?? null, at: m.voice.at ?? null, fits: sl.fits } : null, voices: (m.voices || []).map((v) => ({ id: v.id, name: v.name, chars: v.chars ?? null, at: v.at ?? null, src: media(v.file) })),
-      music: m.music ? { name: m.music.name, secs: m.music.secs } : null, route: m.make?.route ?? board.route ?? null,
+      music: m.music ? { name: m.music.name, secs: m.music.secs } : null, route, routeChosen: !!m.make?.at, you: m.you ? { src: media(m.you.file), secs: m.you.secs ?? null, words: m.you.words ?? null, at: m.you.at ?? null } : null, boardRoute: board.route ?? null,
       board: { secs: board.secs, theirs: board.theirs, look: board.look, cast: board.cast, captions: board.captions, direction: board.direction, sig: board.sig ?? null, at: board.at ?? null, w: board.w ?? null, h: board.h ?? null, frames: (board.frames || []).map((f) => ({ i: f.i, start: f.start, end: f.end, beat: f.beat, scene: f.scene, says: f.says, needs: f.needs, theirs: f.theirs, warn: f.warn, prompt: f.needs === "ai" ? String(f.props?.prompt ?? "") || null : null })) },
       stills: board.stills ?? [], stillBase: board.sig ? `/api/make/board/${encodeURIComponent(id)}/${board.sig}/` : null,
       videos: (m.videos ?? []).map((v) => ({ ...v, src: `/api/media/${v.file}` })), changes: (m.changes || []).map((c) => ({ ask: c.ask, reply: c.reply, at: c.at, sig: c.sig ?? null, changed: c.changed ?? null })), updatedAt: m.updatedAt ?? null,
@@ -164,7 +173,8 @@ export function makeViewOf(uid, id) {
       stale: {
         script: !!(m.script && ideaAt && m.script.at && ideaAt > m.script.at),
         voice: !!(m.voice && sl.lines.length && !sl.fits),
-        board: !!(board.frames?.length && m.voice?.file && board.audio?.voice?.file && board.audio.voice.file !== m.voice.file),
+        // drawn for another route, or timed to another voice or recording than the one this route uses now
+        board: !!(board.frames?.length && ((board.route && board.route !== route) || (spine && board.audio?.voice?.file && board.audio.voice.file !== spine))),
         video: !!(last && board.sig && last.sig !== board.sig),
       },
     },

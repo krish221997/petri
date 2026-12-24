@@ -30,7 +30,7 @@ export async function loadView(opts: { host?: string | null; at?: string | null 
   try {
     const v = await api(`/api/view${q.toString() ? "?" + q : ""}`);
     const sameMake = D.live && D.make?.id;
-    setD({ ...v, make: sameMake ? D.make : null, breakdown: sameMake ? D.breakdown : null, bdThumbs: sameMake ? D.bdThumbs : [], loaded: true, error: null });
+    setD({ ...v, finds: v.finds ?? { breakout: [], counts: { breakout: 0 } }, make: sameMake ? D.make : null, breakdown: sameMake ? D.breakdown : null, bdThumbs: sameMake ? D.bdThumbs : [], loaded: true, error: null });
     if (v.status?.read === "running" || v.status?.search === "running") viewTimer = setTimeout(() => loadView(), 1500);
   } catch (e) { setD({ loaded: true, error: (e as Error).message }); }
   return D;
@@ -71,7 +71,7 @@ const proto = <T,>(v: T) => Promise.resolve(v);
 
 /** The rail and every page show a site the moment it is read or chosen, before the server answers
  *  (another site's finds never show under the new name). */
-const EMPTY_FINDS = { breakout: [], steady: [], rising: [], mostViewed: [], check: [], counts: {} };
+const EMPTY_FINDS = { breakout: [], counts: { breakout: 0 } };
 function showSite(host: string, patch: any = {}) {
   if (host === D.host) { setD(patch); return; }
   setD({ host, at: null, scan: null, brief: null, search: null, videos: [], creators: [], finds: EMPTY_FINDS, status: { read: "none", reading: null, search: "none", searchJob: null }, ...patch });

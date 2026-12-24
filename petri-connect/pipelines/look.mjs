@@ -12,12 +12,16 @@ import { ensureDir, readJson, safe, writeJson } from "../lib/files.mjs";
 import { askJson, aiReady } from "../lib/ai.mjs";
 
 const HOME = homedir();
-const fileFor = (uid) => `${DATA}looks/${safe(uid)}.json`;
-const thumbDir = (uid) => `${DATA}media/${safe(uid)}/look`;
+// One look per site: the site the person has open, unless a caller names one. Kept in
+// looks/<uid>/<host>.json; the old single file (looks/<uid>.json) is no longer read for any site.
+const siteNow = (uid) => readJson(`${DATA}users.json`, {})[uid]?.site ?? null;
+const hostFor = (uid, host) => safe(host || siteNow(uid) || "no-site");
+const fileFor = (uid, host) => `${DATA}looks/${safe(uid)}/${hostFor(uid, host)}.json`;
+const thumbDir = (uid, host) => `${DATA}media/${safe(uid)}/look/${hostFor(uid, host)}`;
 /** Cut at a word, never mid-word. */
 const words = (x, n) => { const t = String(x ?? "").trim(); return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, ""); };
 
-export const savedLook = (uid) => readJson(fileFor(uid), null);
+export const savedLook = (uid, host) => readJson(fileFor(uid, host), null);
 
 /** The design files Petri knows by name, per kind of app. Anything else in the folder is never opened. */
 const KNOWN = [

@@ -17,7 +17,7 @@ export const CHANGE = D.make.changes[0];
 export const STATS = D.breakdown.stats;
 export const shortVoice = (n: string) => n.split(" - ")[0];
 export const voiceDesc = (n: string) => n.split(" - ")[1] ?? "";
-export const C = { stone: "#F7F7F2", ink: "#0B0C0A", forest: "#447D5D", lav: "#C5C5FB", warm: "#F0EFEA", mint: "#9BE3BF", line: "#E6E4DE", strong: "#D6D3CA", muted: "#57564F", faint: "#7C7A72", clay: "#8A5A3B", clayBg: "#F6EEE6", sMuted: "#A8A69E", sLine: "rgba(247,247,242,.14)" };
+export const C = { stone: "#F7F7F2", ink: "#0B0C0A", forest: "#447D5D", lav: "#C5C5FB", warm: "#F0EFEA", mint: "var(--sGood)", line: "#E6E4DE", strong: "#D6D3CA", muted: "#57564F", faint: "#7C7A72", clay: "#8A5A3B", clayBg: "#F6EEE6", sMuted: "var(--sMuted)", sLine: "rgba(247,247,242,.14)" };
 export const fmtTime = (s: string) => new Date(s).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 export const fmtDay = (s: string) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 export const mb = (b: number) => `${(b / 1e6).toFixed(1)} MB`;
@@ -173,7 +173,7 @@ export function Stepper({ states, style }: { states: Record<StepId, SState>; sty
               <StepIcon st={st} n={i + 1} />
               {s.label}
               {st === "update" && <span className="mono" style={{ fontSize: 11, color: C.clay }}>Update</span>}
-              {(st === "now" || st === "live") && <span style={{ position: "absolute", left: 0, right: 0, bottom: -1, height: 2, borderRadius: 2, background: C.ink }} />}
+              {(st === "now" || st === "live") && <span style={{ position: "absolute", left: 0, right: 0, bottom: -1, height: 2, borderRadius: 2, background: C.forest }} />}
             </a>
           </Fragment>
         );

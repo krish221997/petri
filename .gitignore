@@ -27,3 +27,6 @@ petri/jobs/
 petri/.vite/
 petri/public/ref/
 petri-connect/tts.json
+# generated from your own data/: paths on your Mac
+petri-connect/video/fixtures/*.assets.json
+petri/.cache/

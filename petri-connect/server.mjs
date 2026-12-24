@@ -20,6 +20,7 @@ import { LIMITS, PRICES, RULE, apifyBalance, appStates, cleanPlan, depthQuotes, 
 import { getBrief, saveBrief, suggestFor, termsOf } from "./pipelines/brief.mjs";
 import { startWatch, watchState } from "./pipelines/watch.mjs";
 import { MEDIA, addRef, chooseStudio, clipStatus, cutState, draftIdea, editRef, estimate, fitOf, fitsOf, makeClip, makePresenter, makeTalk, markHeard, models, planWithPrices, plans, promptOf, readOf, refFrame, saveHalf, saveIdea, savePrompt, savedMake, setModel, setRoute, speak, speakHook, startCut, stopClip, studios, talkEstimate, talkStatus, updateScript, uploadPath, useClip, voices, waveOf, writeScript } from "./pipelines/make.mjs";
+import { tools } from "./lib/tools.mjs";
 import { publicLook, readLook, readScreensOnly, savedLook, screenFile } from "./pipelines/look.mjs";
 import { findEmail, outreach, saveDraft, writeNote } from "./pipelines/creators.mjs";
 import { fitFor } from "./pipelines/fit.mjs";
@@ -56,7 +57,13 @@ function sendFile(req, res, file) {
   res.writeHead(200, { "content-type": type, "content-length": size, "accept-ranges": "bytes", "cache-control": "private, max-age=3600" });
   createReadStream(file).pipe(res);
 }
-const readBody = (req) => new Promise((resolve) => { let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => { try { resolve(b ? JSON.parse(b) : {}); } catch { resolve({}); } }); });
+// JSON bodies only, at most 1 MB (uploads stream through their own routes)
+const MAX_BODY = 1 << 20;
+const readBody = (req) => new Promise((resolve, reject) => {
+  let b = "", n = 0;
+  req.on("data", (d) => { n += d.length; if (n > MAX_BODY) { reject(Object.assign(new Error("That request is too large."), { status: 413 })); req.destroy(); return; } b += d; });
+  req.on("end", () => { try { resolve(b ? JSON.parse(b) : {}); } catch { resolve({}); } });
+});
 const need = (uid) => { if (!uid || !pairInfo(uid)) throw Object.assign(new Error("Connect with One first."), { code: "signed_out", status: 401 }); return uid; };
 /** How many hashtags the person's brief searches (on topics only), or null when there is no brief to read. */
 const briefTags = (req, url) => { const uid = userOf(req); const h = url.searchParams.get("host") || (uid ? siteOf(uid) : null); if (!uid || !h) return null; const b = getBrief(uid, hostOf(h), cachedScan(uid, hostOf(h))); return b ? termsOf(b).hashtags.length : null; };
@@ -237,6 +244,8 @@ const routes = [
   }],
   ["GET", /^\/api\/make\/ref\/([\w.-]+\.jpg)$/, async (req, res, url, m) => { const uid = userOf(req); const f = uid && refFrame(uid, m[1]); return f ? sendFile(req, res, f) : send(res, 404, { error: "No such picture" }); }],
 
+  // what this Mac needs (Claude Code, Remotion, ffmpeg, whisper) and how to install what is missing
+  ["GET", /^\/api\/tools$/, async (req, res) => send(res, 200, { tools: tools() })],
   // your app's look: read on this Mac from the folder the person names
   ["GET", /^\/api\/look$/, async (req, res) => send(res, 200, publicLook(savedLook(ensureUser(req, res))) ?? {})],
   ["POST", /^\/api\/look$/, async (req, res) => { const uid = need(userOf(req)); const b = await readBody(req); send(res, 200, await readLook(uid, { folder: b.folder, screens: b.screens })); }],
@@ -278,8 +287,26 @@ const page = async (req, res, url) => {
   res.end(html);
 };
 
+// Only this app's own pages may change things. Browsers say where a request comes from
+// (Sec-Fetch-Site, else Origin): a page on another site, or on another localhost port, is refused.
+// The sign-in callback arrives from One as a normal page visit, so plain GETs stay open.
+const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
+const CHANGES_ON_GET = /^\/api\/scan\/start$/;
+function refused(req, url) {
+  if (!url.pathname.startsWith("/api/")) return null;
+  if (!HOSTS.has(String(req.headers.host ?? ""))) return "Petri only answers on localhost.";
+  if (req.method === "GET" && !CHANGES_ON_GET.test(url.pathname)) return null;
+  const site = req.headers["sec-fetch-site"];
+  if (site) return site === "same-origin" || site === "none" ? null : "Only Petri's own pages can do that.";
+  const origin = req.headers.origin;
+  if (origin && !HOSTS.has(origin.replace(/^https?:\/\//, ""))) return "Only Petri's own pages can do that.";
+  return null;
+}
+
 const handler = async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  const no = refused(req, url);
+  if (no) return send(res, 403, { error: no });
   try {
     for (const [method, re, fn] of routes) {
       const m = url.pathname.match(re);
