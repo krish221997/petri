@@ -52,35 +52,57 @@ YouTube Data, Apify (Instagram and TikTok search), X, ElevenLabs (a made voice),
    git clone https://github.com/krish221997/petri.git && cd petri/petri
    npm install          # the app, the server, Remotion and One's Connect SDK
    ```
-2. **Create your One Connect app.** It is defined in `one.connect.ts`. This opens One's setup page;
-   approve it there, and the CLI writes the app's id and secret into `.env`:
+2. **Make your settings file and your One Connect app.** Every copy of Petri needs its own One
+   Connect app, created under your own One account. Petri's app is described in `one.connect.ts`
+   (its name and the apps and access levels it asks for).
    ```
    cp .env.example .env
+   one login                       # once, if the One CLI isn't signed in yet
    one connect create --env .env
    ```
-3. **Check `.env`** against the table below. It stays on your computer; never commit it.
+   This opens One's setup page. Approve the app there. Then:
+   - the CLI writes `ONE_CLIENT_ID`, `ONE_REDIRECT_URI` and `ONE_PERMISSION_SET` into `.env`;
+   - the setup page shows the **client secret once**. Copy it into `ONE_CLIENT_SECRET` in `.env`
+     yourself; the CLI never sees it. If you lose it, make a new one in One's dashboard.
+3. **Check `.env`** against the settings below. Every line is explained inside `.env.example` too.
+   It stays on your computer; never commit it.
 4. **Start it**
    ```
    npm start
    ```
-   Open http://localhost:3000, press Connect with One, and pick your apps and their levels.
+   Open http://localhost:3000, press Connect with One, and pick your apps and their levels. The
+   people who use Petri never see any of these settings: they only sign in with One.
 
 ## Settings (`petri/.env`)
 
-| Name | Needed | What it is |
-|---|---|---|
-| `ONE_CLIENT_ID` | yes | Your One Connect app's id (written by `one connect create`) |
-| `ONE_CLIENT_SECRET` | yes | Its secret. Only the server uses it, when it swaps a sign-in code for tokens |
-| `ONE_REDIRECT_URI` | yes | `http://localhost:3000/api/one/callback` (must match the app's redirect) |
-| `ONE_PERMISSION_SET` | no | A saved set of apps and levels, if your app has more than one |
-| `FIRECRAWL_API_KEY` | no | Reads sites when you have no Firecrawl connection in One |
-| `PETRI_PORT` | no | Default 3000 (change the redirect to match) |
-| `PETRI_CODE_MODEL` | no | The Claude model that writes each video (default `opus`; must be Opus 5.5 or newer) |
-| `PETRI_CHROME` | no | Path to the Chrome Remotion renders with, when it isn't in /Applications |
-| `PETRI_SECRETS` | no | `file` keeps the sealing key in `petri/data/seal.key` (0600) instead of the Keychain |
+The server reads `petri/.env` when it starts: one `NAME=value` per line, no quotes. A setting already
+set in your shell wins over the same one in the file.
 
-`one connect create` may also write a connect key. Petri doesn't use it: it signs in with tokens
-(below).
+**Needed: your One Connect app**
+
+| Name | Where it comes from | What it is |
+|---|---|---|
+| `ONE_CLIENT_ID` | Written by `one connect create` | Your Connect app's id |
+| `ONE_CLIENT_SECRET` | You paste it from One's setup page (shown once) | The app's secret. Only the server uses it, to swap a sign-in code for tokens. Treat it like a password |
+| `ONE_REDIRECT_URI` | Already in `.env.example`; the CLI writes it too | `http://localhost:3000/api/one/callback`. Must match the app's redirect exactly |
+| `ONE_PERMISSION_SET` | Written by `one connect create` | Which apps Petri asks for and at what level, from `ask` in `one.connect.ts` |
+
+`one connect create` may also add an empty `ONE_CONNECT_KEY` line. Petri doesn't use it (it signs in
+with tokens, below), so leave it empty or delete it.
+
+**Optional**
+
+| Name | Default | What it changes |
+|---|---|---|
+| `PETRI_PORT` | `3000` | The port Petri runs on. If you change it, change the port in `ONE_REDIRECT_URI` too, and run `PETRI_PUBLIC_URL=http://localhost:<port> one connect create --env .env` so the app's redirect matches |
+| `PETRI_CODE_MODEL` | `opus` | The Claude model your Claude Code writes each video with. Petri refuses anything older than Claude Opus 5.5 |
+| `PETRI_CHROME` | `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` | Where Chrome is, if it's somewhere else. Remotion draws every frame in it |
+| `PETRI_SECRETS` | Keychain | `file` keeps the key that locks sign-in tokens in `petri/data/seal.key` (readable only by you) instead of the macOS Keychain |
+| `FIRECRAWL_API_KEY` | not set | A Firecrawl key, used to read your site only when you have no Firecrawl connection in One. Better to connect Firecrawl in One and leave this out, so Petri holds no app keys |
+| `PETRI_ACTOR_IG_TAGS`, `PETRI_ACTOR_IG_REELS`, `PETRI_ACTOR_IG_PROFILES`, `PETRI_ACTOR_IG_POSTS`, `PETRI_ACTOR_TIKTOK` | Apify's Instagram scrapers and `clockworks~tiktok-scraper` | A different Apify actor for one kind of search (still run through your Apify connection in One) |
+
+**Only for testing:** `PETRI_NO_REFRESH=1` stops a second copy of the server from refreshing
+sign-ins (only one copy should), and `PETRI_KEEP_CUT=1` keeps the work folder of a rough cut.
 
 ## How sign-in works
 
